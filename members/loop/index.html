@@ -71,6 +71,7 @@ td button{all:unset;cursor:pointer;text-decoration:underline}
 .dots{display:flex;gap:.5rem;align-items:center}.dots span{flex:1;height:4px;background:var(--line)}.dots span.on{background:var(--gold)}
 .door{background:var(--forest);color:#F3EDE1;padding:1.4rem;display:flex;flex-direction:column;gap:.8rem}.door .btn.main{background:#F3EDE1;color:#0F1F16;border-color:#F3EDE1;align-self:flex-start}
 details{border-top:1px solid var(--line);padding:.7rem 0}summary{cursor:pointer;font-weight:600}
+.proof{display:flex;flex-direction:column;gap:.6rem;align-items:center;margin-top:1rem}.proof img{width:100%;max-width:340px;height:auto}
 .mine{white-space:pre-wrap;background:var(--card);border-left:2px solid var(--gold);padding:.8rem}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FE8QNYLK2M"></script>
@@ -106,6 +107,11 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
  <p class="small" id="in-under"></p>
  <p id="login-msg" class="small" role="status"></p>
  <p class="small" id="in-hint"></p>
+ <div class="proof"><p class="label">from the first round</p>
+  <img src="/assets/img/loop-proof-divya-1.png" alt="&quot;I have decided to invest some time and money into some fashion designing certificate as this is the one thing I always wanted to do but postponed it from long&quot;" loading="lazy">
+  <img src="/assets/img/loop-proof-divya-2.png" alt="&quot;I think I should give one more chance to my dream&quot;" loading="lazy">
+  <img src="/assets/img/loop-proof-loop-a2.png" alt="&quot;Writing these down really helped me get to understanding what issues are actually bothering me&quot;" loading="lazy">
+ </div>
 </section>
 
 <section id="v-day" hidden><div class="loop">
@@ -133,10 +139,10 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 // ---- CONTENT (from 01-business-offers/loop-2.0.md; she records once, Bunny id goes on the lesson row) ----
 const C = /*CONTENT*/{
  "signin": {
-  "h": "You already know. 3 days to hear it.",
-  "p": "free. 10 minutes a day: my voice, one thing to do, one honest question. for the thing you keep saying \"later\" to.",
+  "h": "In 3 days, finally do the thing you keep postponing.",
+  "p": "Free · 10 minutes a day · a short audio from me + one question.",
   "btn": "Start day 1",
-  "under": "day 1 opens the moment you're in. your answers go only to me.",
+  "under": "day 1 opens the moment you're in. days 2 and 3 land in your inbox. your answers go only to me.",
   "hint": "almost there 🤍 i just sent a link to your inbox. tap it and day 1 opens. not there in 2 mins? check promotions or spam."
  },
  "days": {
@@ -211,7 +217,7 @@ function render(){
   $("q").textContent = D.q; $("q-help").textContent = D.help;
   $("f-ans").hidden = !!A; $("after").hidden = !A;
   if (A) { $("after-t").textContent = D.after; $("mine").textContent = A.answer;
-    $("next-t").textContent = d < 3 ? `day ${d+1} opens tomorrow morning 🤍 come back to this same page (toseeasitis.com/loop).` : ""; }
+    $("next-t").textContent = d < 3 ? `day ${d+1} opens tomorrow morning 🤍 i'll email you when it's open.` : ""; }
   $("door").hidden = !(d === 3 && A && C.door);
   if (!$("door").hidden) $("door").replaceChildren(el("p",{className:"desc",textContent:C.door,style:"margin:0"}), ...(C.doorUrl ? [el("a",{className:"btn main",href:C.doorUrl,target:"_blank",rel:"noopener",textContent:C.doorBtn})] : []), el("p",{className:"small",textContent:C.last,style:"margin:0;color:#cfd5c8"}));
   media(d);
