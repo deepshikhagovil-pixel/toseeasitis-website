@@ -137,13 +137,15 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
   <div class="card"><p class="label">From Deepshikha</p><p class="quote" id="quote"></p></div>
   <form class="card" id="f-check">
    <p class="label">Today's check-in</p>
-   <label class="check"><input type="checkbox" id="c-action"> I did today's daily action</label>
    <label class="check"><input type="checkbox" id="c-lesson"> I watched or did today's lesson</label>
    <label class="check"><input type="checkbox" id="c-med"> I did this week's meditation</label>
    <label for="c-loud" style="font-size:.93rem"><span id="c-scale-q"></span> <b id="c-loud-v">5</b>/10</label>
    <input type="range" id="c-loud" min="1" max="10" value="5">
    <label for="c-win" style="font-size:.93rem" id="c-note-q"></label>
    <textarea id="c-win"></textarea>
+   <label for="c-today" style="font-size:.93rem">Today's win ✨</label>
+   <p class="small" style="margin:-.4rem 0 0">Tiny counts. You're training your eyes to see what's going right. Rooting for you 🤍</p>
+   <textarea id="c-today"></textarea>
    <button class="btn main" type="submit">Save today</button>
    <p class="small" id="c-msg" role="status"></p>
    <div class="streak" id="streak" aria-label="Your last 7 days"></div>
@@ -227,6 +229,7 @@ async function loadCourse(){
 function renderWeekCard(){
   const W = WEEK[myWeek()] || WEEK[0];
   $("quote").textContent = W.quotes[dayOfYear() % W.quotes.length];
+  $("f-check").hidden = myWeek() === 0; // no check-in on Welcome home: it starts with week 1 (her note 1 Dec 2026)
   $("c-scale-q").textContent = W.scale; $("c-note-q").textContent = W.note; $("c-win").placeholder = "";
   const old = $("all-lines"); if (old) old.remove();
   if (S.admin) { const box = el("div",{id:"all-lines",className:"small"}); box.append(el("p",{className:"label",textContent:"Preview · all lines this week (one shows per day)"}));
@@ -346,33 +349,33 @@ async function loadStreak(){ // her ask 26 Nov 2026: let them see their own cons
   const from = days[0].toLocaleDateString("en-CA");
   const { data } = await SB.from("checkins").select("day,answers").eq("user_id", S.user.id).gte("day", from);
   const by = Object.fromEntries((data || []).map(k => [k.day, k.answers || {}]));
-  const rows = [["Daily action","daily_action"],["Lesson","lesson"],["Meditation","meditation"]];
-  const box = $("streak"); box.replaceChildren(el("p",{className:"label",textContent:"Your last 7 days"}), el("p",{className:"small",textContent:"Fills in by itself from your ticks above ☝️"}));
+  const rows = [["Win","win"],["Lesson","lesson"],["Meditation","meditation"]]; // daily-action tick replaced by the win (her note 1 Dec 2026)
+  const box = $("streak"); box.replaceChildren(el("p",{className:"label",textContent:"Your last 7 days"}), el("p",{className:"small",textContent:"Fills in by itself from what you save above ☝️"}));
   const head = el("div",{className:"row7"},[el("span")]);
   days.forEach(d => head.append(el("span",{className:"day",textContent:d.toLocaleDateString("en-IN",{weekday:"narrow"})})));
   box.append(head);
   rows.forEach(([label,key]) => { const r = el("div",{className:"row7"},[el("span",{textContent:label})]);
     days.forEach(d => { const a = by[d.toLocaleDateString("en-CA")] || {}; r.append(el("span",{className:"d" + (a[key] ? " on" : ""),textContent: a[key] ? "✓" : "",title:d.toDateString()})); });
     box.append(r); });
-  const active = days.filter(d => { const a = by[d.toLocaleDateString("en-CA")]; return a && (a.daily_action || a.lesson || a.meditation); }).length;
+  const active = days.filter(d => { const a = by[d.toLocaleDateString("en-CA")]; return a && (a.win || a.lesson || a.meditation || a.note); }).length;
   box.append(el("p",{className:"small",textContent: active === 0 ? "Your week starts with one tick 🤍" : active === 7 ? "7 of 7 days. Look at you 🔥" : `${active} of the last 7 days ${active >= 4 ? "🔥" : "🌱"}`}));
 }
 async function loadCheckin(){
   const { data } = await SB.from("checkins").select("answers").eq("user_id", S.user.id).eq("day", today()).maybeSingle();
   const a = data?.answers || {};
-  $("c-action").checked = !!a.daily_action; $("c-lesson").checked = !!a.lesson; $("c-med").checked = !!a.meditation;
+  $("c-lesson").checked = !!a.lesson; $("c-med").checked = !!a.meditation;
   loadStreak();
-  $("c-loud").value = a.scale || 5; $("c-loud-v").textContent = $("c-loud").value; $("c-win").value = a.note || "";
+  $("c-loud").value = a.scale || 5; $("c-loud-v").textContent = $("c-loud").value; $("c-win").value = a.note || ""; $("c-today").value = a.win || "";
 }
 $("c-loud").oninput = e => $("c-loud-v").textContent = e.target.value;
 async function saveCheckin(msg){
   const wk = myWeek(), W = WEEK[wk] || WEEK[0];
-  const answers = { week: wk, daily_action: $("c-action").checked, lesson: $("c-lesson").checked, meditation: $("c-med").checked, scale_q: W.scale, scale: +$("c-loud").value, note_q: W.note, note: $("c-win").value.trim().slice(0,1000) };
+  const answers = { week: wk, lesson: $("c-lesson").checked, meditation: $("c-med").checked, scale_q: W.scale, scale: +$("c-loud").value, note_q: W.note, note: $("c-win").value.trim().slice(0,1000), win: $("c-today").value.trim().slice(0,1000) };
   const { error } = await SB.from("checkins").upsert({ user_id: S.user.id, day: today(), answers }, { onConflict: "user_id,day" });
   if (msg || error) $("c-msg").textContent = error ? "Couldn't save, try again." : "Saved 🤍";
   if (!error) loadStreak();
 }
-["c-action","c-lesson","c-med"].forEach(id => $(id).addEventListener("change", () => saveCheckin(false))); // ticks save instantly and colour today's dot (her ask 26 Nov 2026)
+["c-lesson","c-med"].forEach(id => $(id).addEventListener("change", () => saveCheckin(false))); // ticks save instantly and colour today's dot (her ask 26 Nov 2026)
 $("f-check").onsubmit = async e => { e.preventDefault(); return saveCheckin(true); };
 
 $("f-login").onsubmit = async e => { e.preventDefault();
@@ -393,12 +396,12 @@ async function loadAdmin(){
     return el("tr",{},[el("td",{},[b]), el("td",{textContent:r.course}), el("td",{textContent:`${r.lessons_done}/${r.lessons_total}` + (r.current_week != null ? ` · week ${r.current_week}` : "")}),
       el("td",{textContent:r.last_lesson || "not started"}), el("td",{textContent:ago(r.last_seen)}),
       el("td",{},[el("span",{className:"pill" + (r.checkins_7d >= 4 ? " ok" : ""),textContent:`${r.checkins_7d} / 7`})]),
-      el("td",{textContent: r.last_checkin ? `${r.last_checkin} · ${last.scale ?? "?"}/10 · ${last.note || "nothing written"}` : "none yet"})]); }));
+      el("td",{textContent: r.last_checkin ? `${r.last_checkin} · ${last.scale ?? "?"}/10 · ${last.note || "nothing written"}${last.win ? " · win: " + last.win : ""}` : "none yet"})]); }));
 }
 async function memberDetail(email){
   const { data } = await SB.rpc("admin_member_checkins", { member_email: email });
   const d = $("a-detail"); d.hidden = false;
-  d.replaceChildren(el("p",{className:"label",textContent:`${email} · check-ins`}), ...(data?.length ? data.map(k => { const a = k.answers || {}; return el("p",{textContent:`${k.day} · week ${a.week ?? "?"} · ${a.scale_q || ""} ${a.scale ?? "?"}/10 · action ${a.daily_action ? "✓" : "✕"} · lesson ${a.lesson ? "✓" : "✕"} · meditation ${a.meditation ? "✓" : "✕"} · ${a.note_q ? a.note_q + " " : ""}${a.note || ""}`}); }) : [el("p",{textContent:"No check-ins yet."})]));
+  d.replaceChildren(el("p",{className:"label",textContent:`${email} · check-ins`}), ...(data?.length ? data.map(k => { const a = k.answers || {}; return el("p",{textContent:`${k.day} · week ${a.week ?? "?"} · ${a.scale_q || ""} ${a.scale ?? "?"}/10 · lesson ${a.lesson ? "✓" : "✕"} · meditation ${a.meditation ? "✓" : "✕"} · ${a.note_q ? a.note_q + " " : ""}${a.note || ""}${a.win ? " · Win: " + a.win : ""}`}); }) : [el("p",{textContent:"No check-ins yet."})]));
 }
 
 (function homeTip(){ // her ask 26 Nov 2026: members should find their way back without the email
