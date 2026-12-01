@@ -87,6 +87,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
  <div class="tabs" id="tabs" hidden>
   <button id="t-course" aria-pressed="true">My Coming Home</button>
   <button id="t-admin" aria-pressed="false" hidden>Members</button>
+  <button id="t-loop" aria-pressed="false" hidden>LOOP</button>
   <button id="t-out">Log out</button>
  </div>
 </header>
@@ -153,6 +154,16 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
  </aside>
 </div></section>
 
+<section id="v-loop" hidden>
+ <div style="margin-top:1.6rem;display:flex;flex-direction:column;gap:1rem">
+  <p class="label">LOOP · everyone who joined + what they wrote</p>
+  <p class="small">Newest activity first. Reply to them by DM or email: this is where the conversation starts.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Who</th><th>Joined</th><th>Day 1</th><th>Day 2</th><th>Day 3</th></tr></thead>
+   <tbody id="lp-rows"></tbody></table></div>
+ </div>
+</section>
+
 <section id="v-admin" hidden>
  <div style="margin-top:1.6rem;display:flex;flex-direction:column;gap:1rem">
   <p class="label">Your members</p>
@@ -169,7 +180,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 <script>
 const SB = supabase.createClient("https://ycpwjvdfjbecgiejxmbd.supabase.co", "sb_publishable_3IBqgJy0PGiL16dAfO3_Cw_6SxYbQjp", {auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
 const $ = id => document.getElementById(id);
-const VIEWS = ["v-loading","v-login","v-none","v-course","v-admin"];
+const VIEWS = ["v-loading","v-login","v-none","v-course","v-admin","v-loop"];
 const show = v => VIEWS.forEach(x => $(x).hidden = x !== v);
 const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach(k => e.append(k)); return e; };
 // Week-by-week check-in + daily line from her own lessons (her note 25 Nov 2026: changes every week, no "should I?" from the free challenge; a new line every day)
@@ -203,16 +214,19 @@ async function bootInner(){
   if (!session) { show("v-login"); return; }
   S.user = session.user; $("tabs").hidden = false;
   const { data: isAdmin } = await SB.rpc("is_admin");
-  $("t-admin").hidden = !isAdmin; S.admin = !!isAdmin;
-  const { data: enr } = await SB.from("enrolments").select("course_id").eq("email", S.user.email.toLowerCase());
-  if (!enr?.length && !isAdmin) { show("v-none"); return; }
+  $("t-admin").hidden = !isAdmin; $("t-loop").hidden = !isAdmin; S.admin = !!isAdmin;
+  const [{ data: enr }, { data: cs }] = await Promise.all([SB.from("enrolments").select("course_id").eq("email", S.user.email.toLowerCase()), SB.from("courses").select("id,slug")]);
+  S.CH = (cs || []).find(c => c.slug === "coming-home")?.id;
+  const inCH = (enr || []).some(e => e.course_id === S.CH), inLoop = (enr || []).some(e => (cs || []).find(c => c.id === e.course_id)?.slug === "loop");
+  if (!inCH && !isAdmin && inLoop) { location.replace("/members/loop/"); return; } // LOOP-only people live on their own page (1 Dec 2026)
+  if (!inCH && !isAdmin) { show("v-none"); return; }
   await loadCourse(); show("v-course");
 }
 
 async function loadCourse(){
   const [w, l, p] = await Promise.all([
-    SB.from("weeks").select("week,title,course_id").order("week"),
-    SB.from("lessons").select("id,week,position,title,kind,description,files,attachments,bunny_video_id,file_url").eq("published", true).order("week").order("position"),
+    SB.from("weeks").select("week,title,course_id").eq("course_id", S.CH).order("week"),
+    SB.from("lessons").select("id,week,position,title,kind,description,files,attachments,bunny_video_id,file_url").eq("published", true).eq("course_id", S.CH).order("week").order("position"),
     SB.from("progress").select("lesson_id,done_at,watched_pct,position_seconds").eq("user_id", S.user.id)
   ]);
   S.weeks = w.data || []; S.lessons = l.data || [];
@@ -384,8 +398,15 @@ $("f-login").onsubmit = async e => { e.preventDefault();
   $("login-msg").textContent = error ? "Something went wrong. Try again in a minute, or email support@toseeasitis.com" : "Check your inbox (and Promotions/Spam) for your link 🤍"; };
 
 $("t-out").onclick = async () => { await SB.auth.signOut(); location.reload(); };
-const tab = admin => { $("t-admin").setAttribute("aria-pressed", admin); $("t-course").setAttribute("aria-pressed", !admin); show(admin ? "v-admin" : "v-course"); if (admin) loadAdmin(); };
-$("t-course").onclick = () => tab(false); $("t-admin").onclick = () => tab(true);
+const tab = v => { [["t-course","v-course"],["t-admin","v-admin"],["t-loop","v-loop"]].forEach(([t,x]) => $(t).setAttribute("aria-pressed", x === v)); show(v); if (v === "v-admin") loadAdmin(); if (v === "v-loop") loadLoop(); };
+$("t-course").onclick = () => tab("v-course"); $("t-admin").onclick = () => tab("v-admin"); $("t-loop").onclick = () => tab("v-loop");
+const when = t => t ? new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}) : "";
+async function loadLoop(){ // her view of LOOP 2.0 answers (1 Dec 2026)
+  const { data } = await SB.rpc("admin_loop");
+  const cell = (a, t) => el("td",{},[el("div",{textContent: a || "·", style:"white-space:pre-wrap;max-width:28ch"}), el("div",{className:"small",textContent: when(t)})]);
+  $("lp-rows").replaceChildren(...(data?.length ? data.map(r => el("tr",{},[el("td",{textContent:r.email}), el("td",{textContent:when(r.joined)}), cell(r.d1,r.d1_at), cell(r.d2,r.d2_at), cell(r.d3,r.d3_at)]))
+    : [el("tr",{},[el("td",{colSpan:5,textContent:"Nobody yet. Share toseeasitis.com/loop 🤍"})])]));
+}
 
 const ago = t => { if (!t) return "never"; const d = Math.floor((Date.now() - new Date(t)) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
 async function loadAdmin(){
