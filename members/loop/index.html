@@ -118,6 +118,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 <section id="v-day" hidden><div class="loop">
  <div class="dots" aria-hidden="true"><span id="d1"></span><span id="d2"></span><span id="d3"></span></div>
  <p class="label" id="day-label"></p>
+ <p class="small" id="win" style="margin:-.4rem 0 0"></p>
  <h2 id="day-title"></h2>
  <div id="day-media"></div>
  <p class="desc" id="day-intro"></p>
@@ -141,9 +142,9 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 const C = /*CONTENT*/{
  "signin": {
   "h": "In 3 days, finally do the thing you keep postponing.",
-  "p": "Free · 10 minutes a day · a short audio from me + one question.",
+  "p": "Free · 3 days · audio from me + one question a day.",
   "btn": "Start day 1",
-  "under": "day 1 opens the moment you're in. days 2 and 3 land in your inbox. your answers go only to me.",
+  "under": "day 1 opens the moment you're in. each next day opens the morning after you answer. you get 4 days to do the 3, then it closes. your answers go only to me.",
   "hint": "almost there 🤍 i just sent a link to your inbox. tap it and day 1 opens. not there in 2 mins? check promotions or spam."
  },
  "days": {
@@ -181,7 +182,10 @@ const C = /*CONTENT*/{
  "door": "these 3 days were the first step. coming home is the 6 weeks where it stops going back to \"later\": what you actually want, why you snap back, being seen, money, your first paid thing.. with me, live, every week.",
  "doorBtn": "DM me HOME",
  "doorUrl": "https://ig.me/m/deepshikhagovil",
- "last": "and if you hear from me in the next day or two.. it's because something you wrote made me stop 👀"
+ "last": "and if you hear from me in the next day or two.. it's because something you wrote made me stop 👀",
+ "window": "you have till {END} to finish all 3 days. after that this page closes 🔒",
+ "closed": "your 4 days are over, so these 3 days are closed now 🔒 they were made to be done back to back, that's where the shift happens.",
+ "closedDone": "your 3 days are done and the page is closed now 🔒 the paper you signed is yours. keep it where you can see it."
 }/*END*/;
 // ---------------------------------------------------------------------------------------------------
 const SB = supabase.createClient("https://ycpwjvdfjbecgiejxmbd.supabase.co", "sb_publishable_3IBqgJy0PGiL16dAfO3_Cw_6SxYbQjp", {auth:{persistSession:true,detectSessionInUrl:true,flowType:"pkce"}});
@@ -189,7 +193,7 @@ const $ = id => document.getElementById(id);
 const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach(k => e.append(k)); return e; };
 const show = v => ["v-loading","v-login","v-day"].forEach(x => $(x).hidden = x !== v);
 const istDay = t => new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
-let S = { user:null, lessons:[], ans:{}, day:1 };
+let S = { user:null, lessons:[], ans:{}, day:1, end:null };
 
 $("in-h").textContent = C.signin.h; $("in-p").textContent = C.signin.p; $("in-btn").textContent = C.signin.btn; $("in-under").textContent = C.signin.under;
 
@@ -203,6 +207,8 @@ const boot = () => booting ||= (async () => {
   const loopId = cs?.[0]?.id;
   const { data: ls } = await SB.from("lessons").select("id,week,bunny_video_id").eq("course_id", loopId).order("week");
   S.lessons = ls || []; S.ans = Object.fromEntries((a || []).map(x => [x.day, x]));
+  const { data: end } = await SB.rpc("loop_my_end"); S.end = end ? new Date(end) : null;
+  if (S.end && Date.now() >= S.end.getTime()) { closed(); show("v-day"); return; }
   const today = istDay(Date.now());
   // the day she's on: first unanswered day; if it's not open yet (answered today), stay on the day just answered
   let d = [1,2,3].find(n => !S.ans[n]) || 3;
@@ -210,9 +216,18 @@ const boot = () => booting ||= (async () => {
   S.day = d; render(); show("v-day");
 })();
 
+function closed(){
+  [1,2,3].forEach(n => $("d"+n).className = S.ans[n] ? "on" : "");
+  $("day-label").textContent = "LOOP"; $("win").textContent = ""; $("day-title").textContent = S.ans[3] ? "you did it" : "this one is closed";
+  $("day-intro").textContent = S.ans[3] ? C.closedDone : C.closed;
+  ["day-media","past"].forEach(x => $(x).replaceChildren()); ["day-do","f-ans","after"].forEach(x => $(x).hidden = true);
+  $("door").hidden = false;
+  $("door").replaceChildren(el("p",{className:"desc",textContent:C.door,style:"margin:0"}), el("a",{className:"btn main",href:C.doorUrl,target:"_blank",rel:"noopener",textContent:C.doorBtn}));
+}
 function render(){
   const d = S.day, D = C.days[d], A = S.ans[d];
   [1,2,3].forEach(n => $("d"+n).className = (S.ans[n] || n < d) ? "on" : "");
+  $("win").textContent = S.end ? C.window.replace("{END}", new Date(S.end.getTime() - 60000).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).toLowerCase() + " (india time)") : "";
   $("day-label").textContent = D.label; $("ans-btn").textContent = D.btn; $("day-title").textContent = D.title;
   $("day-intro").textContent = D.intro; $("day-do-t").textContent = D.todo; $("day-do").hidden = !D.todo;
   $("q").textContent = D.q; $("q-help").textContent = D.help;
@@ -236,7 +251,7 @@ $("f-ans").onsubmit = async e => { e.preventDefault();
   const answer = $("ans").value.trim(); if (!answer) return;
   $("ans-msg").textContent = "Sending…";
   const { data, error } = await SB.from("loop_answers").insert({ user_id:S.user.id, day:S.day, answer }).select("day,answer,created_at").single();
-  if (error) { $("ans-msg").textContent = "Couldn't send it. Check your internet and try again."; return; }
+  if (error) { if (S.end && Date.now() >= S.end.getTime()) { closed(); return; } $("ans-msg").textContent = "Couldn't send it. Check your internet and try again."; return; }
   S.ans[S.day] = data; $("ans-msg").textContent = ""; render(); window.scrollTo({top:0,behavior:"smooth"}); };
 $("f-login").onsubmit = async e => { e.preventDefault();
   const email = $("email").value.trim().toLowerCase(); $("login-msg").textContent = "Sending…";
