@@ -220,7 +220,10 @@ const boot = () => booting ||= (async () => {
   const { data: ls } = await SB.from("lessons").select("id,week,position,bunny_video_id").eq("course_id", loopId).order("week").order("position");
   S.lessons = ls || []; S.ans = Object.fromEntries((a || []).map(x => [x.day, x]));
   const { data: end } = await SB.rpc("loop_my_end"); S.end = end ? new Date(end) : null;
-  if (S.end && Date.now() >= S.end.getTime()) { closed(); show("v-day"); return; }
+  S.admin = !!(await SB.rpc("is_admin")).data;
+  if (S.admin) { // her preview (3 Dec 2026): see any day as a member sees it; only the admin login gets these buttons
+    $("tabs").prepend(...[1,2,3].map(n => { const x = el("button",{type:"button",textContent:`preview day ${n}`}); x.onclick = () => { S.day = n; render(); window.scrollTo({top:0}); }; return x; })); }
+  if (!S.admin && S.end && Date.now() >= S.end.getTime()) { closed(); show("v-day"); return; }
   const today = istDay(Date.now());
   // the day she's on: first unanswered day; if it's not open yet (answered today), stay on the day just answered
   let d = [1,2,3].find(n => !S.ans[n]) || 3;
