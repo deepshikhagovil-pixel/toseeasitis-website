@@ -144,7 +144,7 @@ const C = /*CONTENT*/{
   "h": "In 3 days, finally do the thing you keep postponing.",
   "p": "Free · 3 days · audio from me + one question a day.",
   "btn": "Start day 1",
-  "under": "day 1 opens the moment you're in. each next day opens the morning after you answer. you get 4 days to do the 3, then it closes. your answers go only to me.",
+  "under": "day 1 opens the moment you're in. each next day opens at 9 am (india time) the day after you answer. you get 4 days to do the 3, then it closes. your answers go only to me.",
   "hint": "almost there 🤍 i just sent a link to your inbox. tap it and day 1 opens. not there in 2 mins? check promotions or spam."
  },
  "days": {
@@ -200,6 +200,7 @@ const $ = id => document.getElementById(id);
 const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach(k => e.append(k)); return e; };
 const show = v => ["v-loading","v-login","v-day"].forEach(x => $(x).hidden = x !== v);
 const istDay = t => new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+const opensAt = t => new Date(istDay(t) + "T09:00:00+05:30").getTime() + 864e5;
 let S = { user:null, lessons:[], ans:{}, day:1, end:null };
 
 $("in-h").textContent = C.signin.h; $("in-p").textContent = C.signin.p; $("in-btn").textContent = C.signin.btn; $("in-under").textContent = C.signin.under;
@@ -227,7 +228,7 @@ const boot = () => booting ||= (async () => {
   const today = istDay(Date.now());
   // the day she's on: first unanswered day; if it's not open yet (answered today), stay on the day just answered
   let d = [1,2,3].find(n => !S.ans[n]) || 3;
-  if (d > 1 && !S.ans[d] && istDay(S.ans[d-1].created_at) >= today) d = d - 1;
+  if (d > 1 && !S.ans[d] && Date.now() < opensAt(S.ans[d-1].created_at)) d = d - 1; // next day drops 9 am IST the day after the answer (her rule 3 Dec 2026)
   S.day = d; render(); show("v-day");
 })();
 
@@ -248,7 +249,7 @@ function render(){
   $("q").textContent = D.q; $("q-help").textContent = D.help;
   $("f-ans").hidden = !!A; $("after").hidden = !A;
   if (A) { $("after-t").textContent = D.after; $("mine").textContent = A.answer;
-    $("next-t").textContent = d < 3 ? `day ${d+1} opens tomorrow morning 🤍 i'll email you when it's open.` : ""; }
+    $("next-t").textContent = d < 3 ? `day ${d+1} opens tomorrow at 9 am (india time) 🤍 i'll email you when it's open.` : ""; }
   $("door").hidden = !(d === 3 && A && C.door);
   if (!$("door").hidden) $("door").replaceChildren(el("p",{className:"desc",textContent:C.door,style:"margin:0;white-space:pre-line"}), ...(C.doorUrl ? [el("a",{className:"btn main",href:C.doorUrl,target:"_blank",rel:"noopener",textContent:C.doorBtn})] : []), el("p",{className:"small",textContent:C.last,style:"margin:0;color:#cfd5c8"}));
   media(d);
