@@ -130,7 +130,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
   <button class="btn main" type="submit" style="align-self:flex-start" id="ans-btn"></button>
   <p class="small" id="ans-msg" role="status"></p>
  </form>
- <div class="card" id="after" hidden><p class="desc" id="after-t" style="margin:0"></p><p class="small" id="next-t" style="margin:0"></p><p class="label" style="margin-top:.4rem">What you wrote</p><div class="mine" id="mine"></div></div>
+ <div class="card" id="after" hidden><p class="desc" id="after-t" style="margin:0;white-space:pre-line"></p><p class="small" id="next-t" style="margin:0"></p><p class="label" style="margin-top:.4rem">What you wrote</p><div class="mine" id="mine"></div></div>
  <div class="door" id="door" hidden></div>
  <div id="past"></div>
 </div></section>
@@ -151,12 +151,12 @@ const C = /*CONTENT*/{
   "1": {
    "label": "day 1 of 3",
    "title": "your body already knows",
-   "intro": "okay you're in 🤍 for 3 days it's just you, my voice and one honest question. today you find out your body already has the answer your head keeps arguing with. 9 mins. headphones in, somewhere you can close your eyes.",
-   "todo": "write one line on paper, by hand: \"the thing i already know is ___\". keep the paper. you need it on day 3 👀",
+   "intro": "okay you're in 🤍 in 3 days you stop postponing that one thing and actually do it. today we start with the part of you that already knows. 17 mins. headphones in, somewhere you can close your eyes and say one sentence out loud.",
+   "todo": "write one line on paper, by hand: \"the thing i already know is ___\". keep the paper. you need it on day 3 and i'm not telling you why 👀",
    "q": "what's the thing you keep saying \"later\" to.. and what did your body do when you said \"i'm doing it\"?",
    "help": "2 lines is enough. messy is welcome. only i read this.",
    "btn": "send it to deepshikha",
-   "after": "got it 🤍 i'm reading this one myself."
+   "after": "got it 🤍 i'm reading this one myself.\nfair warning.. tonight your head is going to argue with what your body just told you. the rent, the people, the \"what if\". let it talk.\ntomorrow i'll show you what it's actually protecting. and it's not what you think 👀"
   },
   "2": {
    "label": "day 2 of 3",
@@ -239,13 +239,25 @@ function render(){
   media(d);
   $("past").replaceChildren(...[1,2].filter(n => n < d && S.ans[n]).map(n => { const x = el("details"); x.append(el("summary",{textContent:`day ${n} · ${C.days[n].title}`}), el("p",{className:"small",textContent:C.days[n].q}), el("div",{className:"mine",textContent:S.ans[n].answer})); return x; }));
 }
+let hlsP = null; const loadHls = () => hlsP ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+// voice only: plain audio bar, no black video box (falls back to the Bunny player if the stream can't load)
 async function media(d){
   const L = S.lessons.find(x => x.week === d), box = $("day-media"); box.replaceChildren();
   if (!L?.bunny_video_id) return;
-  const p = el("div",{className:"player"}); p.append(el("p",{className:"small",textContent:"Loading…",style:"color:#fff;padding:1rem"})); box.append(p);
+  const msg = el("p",{className:"small",textContent:"Loading…"}); box.append(msg);
   const r = await SB.functions.invoke("media",{ body:{ lesson_id: L.id } });
-  if (r.data?.embed) p.replaceChildren(el("iframe",{src:r.data.embed,allow:"autoplay;encrypted-media;fullscreen",allowFullscreen:true,title:`Day ${d}`}));
-  else p.replaceChildren(el("p",{style:"color:#fff;padding:1rem",textContent:"Couldn't load the recording. Refresh the page."}));
+  const video = () => { const p = el("div",{className:"player"}); p.append(el("iframe",{src:r.data.embed,allow:"autoplay;encrypted-media;fullscreen",allowFullscreen:true,title:`Day ${d}`})); return p; };
+  if (r.data?.hls) {
+    const au = el("audio",{controls:true,preload:"metadata",className:"audio"}); au.setAttribute("controlsList","nodownload");
+    const fallback = () => { if (r.data.embed && au.isConnected) au.replaceWith(video()); };
+    au.addEventListener("error", fallback, { once:true }); msg.replaceWith(au);
+    try {
+      if (au.canPlayType("application/vnd.apple.mpegurl")) au.src = r.data.hls;
+      else { await loadHls(); if (!window.Hls?.isSupported()) throw 0;
+        const h = new Hls(); h.on(Hls.Events.ERROR, (_, e) => { if (e.fatal) { h.destroy(); fallback(); } }); h.loadSource(r.data.hls); h.attachMedia(au); }
+    } catch(e) { fallback(); }
+  } else if (r.data?.embed) msg.replaceWith(video());
+  else msg.textContent = "Couldn't load the recording. Refresh the page.";
 }
 $("f-ans").onsubmit = async e => { e.preventDefault();
   const answer = $("ans").value.trim(); if (!answer) return;
