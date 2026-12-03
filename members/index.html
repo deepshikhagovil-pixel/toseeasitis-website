@@ -156,10 +156,11 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 
 <section id="v-loop" hidden>
  <div style="margin-top:1.6rem;display:flex;flex-direction:column;gap:1rem">
-  <p class="label">LOOP · everyone who joined + what they wrote</p>
-  <p class="small">Newest activity first. Reply to them by DM or email: this is where the conversation starts.</p>
+  <p class="label">LOOP · everyone who joined, which day they're on + what they wrote</p>
+  <div class="row" id="lp-sum" style="gap:.5rem;flex-wrap:wrap"></div>
+  <p class="small">Newest activity first. Days open at 9 am (india time) the day after an answer; each person gets 4 days. Reply to them by DM or email: this is where the conversation starts.</p>
   <div class="scroll"><table>
-   <thead><tr><th>Who</th><th>Joined</th><th>Day 1</th><th>Day 2</th><th>Day 3</th></tr></thead>
+   <thead><tr><th>Who</th><th>Where they are</th><th>Day 1</th><th>Day 2</th><th>Day 3</th></tr></thead>
    <tbody id="lp-rows"></tbody></table></div>
  </div>
 </section>
@@ -401,10 +402,28 @@ $("t-out").onclick = async () => { await SB.auth.signOut(); location.reload(); }
 const tab = v => { [["t-course","v-course"],["t-admin","v-admin"],["t-loop","v-loop"]].forEach(([t,x]) => $(t).setAttribute("aria-pressed", x === v)); show(v); if (v === "v-admin") loadAdmin(); if (v === "v-loop") loadLoop(); };
 $("t-course").onclick = () => tab("v-course"); $("t-admin").onclick = () => tab("v-admin"); $("t-loop").onclick = () => tab("v-loop");
 const when = t => t ? new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}) : "";
-async function loadLoop(){ // her view of LOOP 2.0 answers (1 Dec 2026)
-  const { data } = await SB.rpc("admin_loop");
+// her view of LOOP 2.0 (1 Dec 2026; 3 Dec: which day each person is on, like the Members tab)
+const istD = t => new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+const opens9 = t => new Date(istD(t) + "T09:00:00+05:30").getTime() + 864e5;
+function loopStatus(r){
+  const done = [r.d1_at, r.d2_at, r.d3_at].filter(Boolean).length, now = Date.now(), end = r.ends_at ? new Date(r.ends_at).getTime() : 0;
+  if (done === 3) return { key:"done", txt:"✅ finished all 3 days" };
+  if (end && now >= end) return { key:"closed", txt:`🔒 closed · stopped after day ${done}` + (done ? "" : " (never answered)") };
+  const left = `4-day window ends ${when(end - 60000)}`;
+  if (done === 0) return { key:"on", day:1, txt:`on day 1 · not answered yet\n${left}` };
+  const lastAt = [r.d1_at, r.d2_at][done - 1], op = opens9(lastAt);
+  return now < op ? { key:"wait", day:done+1, txt:`did day ${done} · day ${done+1} opens ${when(op)}\n${left}` }
+                  : { key:"on", day:done+1, txt:`on day ${done+1} · open, not answered yet\n${left}` };
+}
+async function loadLoop(){
+  const { data } = await SB.rpc("admin_loop"); const rows = data || [];
   const cell = (a, t) => el("td",{},[el("div",{textContent: a || "·", style:"white-space:pre-wrap;max-width:28ch"}), el("div",{className:"small",textContent: when(t)})]);
-  $("lp-rows").replaceChildren(...(data?.length ? data.map(r => el("tr",{},[el("td",{textContent:r.email}), el("td",{textContent:when(r.joined)}), cell(r.d1,r.d1_at), cell(r.d2,r.d2_at), cell(r.d3,r.d3_at)]))
+  const st = rows.map(loopStatus), n = k => st.filter(x => x.key === k).length;
+  $("lp-sum").replaceChildren(...[`${rows.length} joined`, `${rows.filter(r => r.d1_at).length} did day 1`, `${rows.filter(r => r.d2_at).length} did day 2`, `${rows.filter(r => r.d3_at).length} did all 3`, `${n("on") + n("wait")} in progress`, `${n("closed")} closed without finishing`].map(t => el("span",{className:"pill",textContent:t})));
+  $("lp-rows").replaceChildren(...(rows.length ? rows.map((r, i) => el("tr",{},[
+      el("td",{},[el("div",{textContent:r.email}), el("div",{className:"small",textContent:`joined ${when(r.joined)} · last seen ${ago(r.last_seen)}`}), el("div",{className:"small",textContent:`emails: ${r.emails || "none yet"}`})]),
+      el("td",{},[el("span",{className:"pill" + (st[i].key === "done" ? " ok" : ""),textContent:st[i].txt.split("\n")[0]}), el("div",{className:"small",textContent:st[i].txt.split("\n")[1] || ""})]),
+      cell(r.d1,r.d1_at), cell(r.d2,r.d2_at), cell(r.d3,r.d3_at)]))
     : [el("tr",{},[el("td",{colSpan:5,textContent:"Nobody yet. Share toseeasitis.com/loop 🤍"})])]));
 }
 
