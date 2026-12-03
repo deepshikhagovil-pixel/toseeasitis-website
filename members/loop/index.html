@@ -161,25 +161,32 @@ const C = /*CONTENT*/{
   "2": {
    "label": "day 2 of 3",
    "title": "what \"later\" pays you",
-   "intro": "yesterday your body answered. so why haven't you moved? not laziness. not confusion. \"later\" is paying you something, and today you see exactly what.. on one page, in your own handwriting. pen + paper. 8 mins.",
+   "intro": "you came back 🥹 yesterday your body answered. so why haven't you moved? not laziness. not confusion. \"later\" is paying you something, and today you see exactly what.. in your own handwriting. pen + paper. two audios with your page in the middle, 20 mins in all.",
    "todo": "before you sleep: one small \"later\" becomes NOW. not the big thing. the reply, the form, the booking. 5 mins.",
-   "q": "what is \"later\" really giving you? the honest answer, not the nice one.",
-   "help": "one line. the embarrassing one is usually the true one. nobody else sees it.",
+   "q": "what is \"later\" really giving you.. and what's waiting for you on the other side of it?",
+   "help": "the honest answer, not the nice one. the embarrassing one is usually the true one. nobody else sees it.",
    "btn": "send it to deepshikha",
-   "after": "ufff. thank you for being that honest with me 🤍"
+   "after": "ufff. thank you for being that honest with me 🤍\nnow you've seen both sides. most people never look at even one.\ntomorrow there's no page and no thinking. you do one real thing, and that paper from day 1 finally makes sense.\nthere's also something waiting for you tomorrow that i haven't told you about 🎁",
+   "between": [
+    "now your page. two columns: \"later gives me\" on the left, \"later costs me\" on the right. 3 mins each, fast. don't write what sounds good. write what's true. then play part 2 ↓"
+   ]
   },
   "3": {
    "label": "day 3 of 3",
    "title": "move before you're ready",
-   "intro": "last day. no writing today 😌 you've felt your answer and you've seen what \"later\" costs. today you do ONE small real thing, before you feel ready. bring your paper from day 1. 7 mins + 15 for the move.",
-   "todo": "do your 15-minute move FIRST. then come back. this box will wait for you.",
+   "intro": "last day. no writing today 😌 you've felt your answer and you've seen what \"later\" costs. today one real piece of it gets DONE, before you feel ready. bring your paper from day 1. two audios from me + 15 minutes that are all yours.",
+   "todo": "your 15-minute move. something that is sent, booked, written, paid or said out loud when the timer ends.",
    "q": "what did you do.. and what did it feel like right after?",
    "help": "\"i did ___. it felt ___.\" that's all i need. i read every one.",
    "btn": "i did it",
-   "after": "you did it 🥹 3 days ago this was a \"later\"."
+   "after": "you did it 🥹 3 days ago this was a \"later\".\nplay \"safe to move\" as many times as you want till your 4 days end. then this page closes, and your signed paper is what you keep.",
+   "between": [
+    "okay so.. i made you something 🎁 it's called \"safe to move\". 5 mins. put it on right before your 15 minutes. when it ends, you don't think. you go.",
+    "now your 15 minutes. timer on. go. this page will wait for you. when it's done, come back and play part 2 ↓"
+   ]
   }
  },
- "door": "these 3 days were the first step. coming home is the 6 weeks where it stops going back to \"later\": what you actually want, why you snap back, being seen, money, your first paid thing.. with me, live, every week.",
+ "door": "these 3 days were the first step. coming home is the 6 weeks where it stops going back to \"later\": what you actually want, why you snap back, being seen, money, your first paid thing.. with me, live, every week.\nit's not for everyone. if something moved in you, DM me \"HOME\" and i'll tell you everything myself 🤍",
  "doorBtn": "DM me HOME",
  "doorUrl": "https://ig.me/m/deepshikhagovil",
  "last": "and if you hear from me in the next day or two.. it's because something you wrote made me stop 👀",
@@ -199,13 +206,18 @@ $("in-h").textContent = C.signin.h; $("in-p").textContent = C.signin.p; $("in-bt
 
 let booting = null;
 const boot = () => booting ||= (async () => {
+  // email link works in ANY browser (Gmail app, Instagram, another phone): token_hash, not the PKCE code (3 Dec 2026: she landed back on "enter your email")
+  const q = new URLSearchParams(location.search), th = q.get("token_hash");
+  if (th) { history.replaceState(null, "", location.pathname); show("v-loading");
+    const { error } = await SB.auth.verifyOtp({ token_hash: th, type: q.get("type") || "email" });
+    if (error) { show("v-login"); $("login-msg").textContent = "That link has expired or was already used. Type your email again and i'll send a fresh one 🤍"; return; } }
   const { data:{ session } } = await SB.auth.getSession();
   if (!session) { show("v-login"); return; }
   S.user = session.user; $("tabs").hidden = false;
   await SB.rpc("join_loop");
   const [{ data: cs }, { data: a }] = await Promise.all([SB.from("courses").select("id,slug").eq("slug","loop"), SB.from("loop_answers").select("day,answer,created_at")]);
   const loopId = cs?.[0]?.id;
-  const { data: ls } = await SB.from("lessons").select("id,week,bunny_video_id").eq("course_id", loopId).order("week");
+  const { data: ls } = await SB.from("lessons").select("id,week,position,bunny_video_id").eq("course_id", loopId).order("week").order("position");
   S.lessons = ls || []; S.ans = Object.fromEntries((a || []).map(x => [x.day, x]));
   const { data: end } = await SB.rpc("loop_my_end"); S.end = end ? new Date(end) : null;
   if (S.end && Date.now() >= S.end.getTime()) { closed(); show("v-day"); return; }
@@ -222,7 +234,7 @@ function closed(){
   $("day-intro").textContent = S.ans[3] ? C.closedDone : C.closed;
   ["day-media","past"].forEach(x => $(x).replaceChildren()); ["day-do","f-ans","after"].forEach(x => $(x).hidden = true);
   $("door").hidden = false;
-  $("door").replaceChildren(el("p",{className:"desc",textContent:C.door,style:"margin:0"}), el("a",{className:"btn main",href:C.doorUrl,target:"_blank",rel:"noopener",textContent:C.doorBtn}));
+  $("door").replaceChildren(el("p",{className:"desc",textContent:C.door,style:"margin:0;white-space:pre-line"}), el("a",{className:"btn main",href:C.doorUrl,target:"_blank",rel:"noopener",textContent:C.doorBtn}));
 }
 function render(){
   const d = S.day, D = C.days[d], A = S.ans[d];
@@ -235,18 +247,24 @@ function render(){
   if (A) { $("after-t").textContent = D.after; $("mine").textContent = A.answer;
     $("next-t").textContent = d < 3 ? `day ${d+1} opens tomorrow morning 🤍 i'll email you when it's open.` : ""; }
   $("door").hidden = !(d === 3 && A && C.door);
-  if (!$("door").hidden) $("door").replaceChildren(el("p",{className:"desc",textContent:C.door,style:"margin:0"}), ...(C.doorUrl ? [el("a",{className:"btn main",href:C.doorUrl,target:"_blank",rel:"noopener",textContent:C.doorBtn})] : []), el("p",{className:"small",textContent:C.last,style:"margin:0;color:#cfd5c8"}));
+  if (!$("door").hidden) $("door").replaceChildren(el("p",{className:"desc",textContent:C.door,style:"margin:0;white-space:pre-line"}), ...(C.doorUrl ? [el("a",{className:"btn main",href:C.doorUrl,target:"_blank",rel:"noopener",textContent:C.doorBtn})] : []), el("p",{className:"small",textContent:C.last,style:"margin:0;color:#cfd5c8"}));
   media(d);
   $("past").replaceChildren(...[1,2].filter(n => n < d && S.ans[n]).map(n => { const x = el("details"); x.append(el("summary",{textContent:`day ${n} · ${C.days[n].title}`}), el("p",{className:"small",textContent:C.days[n].q}), el("div",{className:"mine",textContent:S.ans[n].answer})); return x; }));
 }
 let hlsP = null; const loadHls = () => hlsP ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
 // voice only: plain audio bar, no black video box (falls back to the Bunny player if the stream can't load)
-async function media(d){
-  const L = S.lessons.find(x => x.week === d), box = $("day-media"); box.replaceChildren();
-  if (!L?.bunny_video_id) return;
+// a day can have 2-3 audios (lessons week=day, position 1..3), with a line of text between them (C.days[d].between)
+function media(d){
+  const box = $("day-media"); box.replaceChildren();
+  S.lessons.filter(x => x.week === d && x.bunny_video_id).forEach((L, i) => {
+    if (i > 0 && C.days[d].between?.[i-1]) box.append(el("p",{className:"desc",textContent:C.days[d].between[i-1],style:"margin:1rem 0 .4rem"}));
+    const slot = el("div"); box.append(slot); oneAudio(L, slot, d, i);
+  });
+}
+async function oneAudio(L, box, d, i){
   const msg = el("p",{className:"small",textContent:"Loading…"}); box.append(msg);
   const r = await SB.functions.invoke("media",{ body:{ lesson_id: L.id } });
-  const video = () => { const p = el("div",{className:"player"}); p.append(el("iframe",{src:r.data.embed,allow:"autoplay;encrypted-media;fullscreen",allowFullscreen:true,title:`Day ${d}`})); return p; };
+  const video = () => { const p = el("div",{className:"player"}); p.append(el("iframe",{src:r.data.embed,allow:"autoplay;encrypted-media;fullscreen",allowFullscreen:true,title:`Day ${d} part ${i+1}`})); return p; };
   if (r.data?.hls) {
     const au = el("audio",{controls:true,preload:"metadata",className:"audio"}); au.setAttribute("controlsList","nodownload");
     const fallback = () => { if (r.data.embed && au.isConnected) au.replaceWith(video()); };
