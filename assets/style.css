@@ -204,3 +204,5 @@ mark{background:linear-gradient(transparent 55%, color-mix(in srgb, var(--gold) 
 .card-form .btn{margin-top:1rem}
 .dark .marks li{border-color:var(--dark-line)}
 .dark .marks li::before{content:"✓";background:var(--gold);color:#0F1F16}
+/* Coming Home, phones: short photo so the headline and button show on the first screen (3-4 Dec 2026) */
+@media (max-width:899px){.hero-split.short .photo{aspect-ratio:auto;height:22svh;max-height:none}.hero-split.short .photo img{object-position:50% 28%}.hero-split.short .copy{padding-block:1.4rem 3rem;gap:1rem}.hero-split.short .btns{order:1}.hero-split.short .sub{order:2}.hero-split.short .why{order:3}}
