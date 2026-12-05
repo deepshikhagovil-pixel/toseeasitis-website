@@ -112,18 +112,28 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 <section class="dark"><div class="wrap stack center" style="max-width:780px;gap:1.6rem">
   <p class="label">Coming Home</p>
   <h2>Ready to see if Coming Home <em>is for you?</em></h2>
-  <p class="soft read">Book a 45-minute call with me. We'll look at where you are, where you want to be, and whether the six weeks will get you there.</p>
-  <div class="btns" style="justify-content:center"><a class="btn btn-main" href="https://cal.com/toseeasitis/coming-home-call" target="_blank" rel="noopener">Yes, I'm done postponing. Book my call</a></div>
+  <p class="soft read">Apply in about 10 minutes. I read every application myself and reply within 48 hours with whether the six weeks will get you where you want to be.</p>
+  <div class="btns" style="justify-content:center"><a class="btn btn-main" href="/coming-home#apply">Yes, I'm done postponing. Apply</a></div>
 </div></section>
 
 </main>
 <footer class="foot"><div class="wrap">
 <div class="stack" style="max-width:22rem"><p class="logo">to see as it is</p>
 <p class="soft">Help people, heal the world. Help people remember who they came here to be.</p>
-<p><a class="link" href="https://cal.com/toseeasitis/coming-home-call" target="_blank" rel="noopener">Book my Coming Home call</a></p></div>
+<p><a class="link" href="/coming-home#apply">Apply for Coming Home</a></p></div>
 <ul><li><a href="/coming-home">Coming Home</a></li><li><a href="/store">Store</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li></ul>
 <ul><li><a href="/terms">Terms of use</a></li><li><a href="/privacy">Privacy policy</a></li><li><a href="/refunds">Refunds &amp; cancellations</a></li></ul>
 <ul><li><a href="https://instagram.com/deepshikhagovil" target="_blank" rel="noopener">Instagram @deepshikhagovil</a></li><li>support@toseeasitis.com</li><li class="soft small">© 2026 To See As It Is</li></ul>
-</div></footer>
+</div></footer><script>
+(function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+document.documentElement.classList.add('motion');
+document.querySelectorAll('section[data-m]').forEach(function(sec){var kind=sec.getAttribute('data-m');
+ sec.querySelectorAll(sec.getAttribute('data-mt')||'h2').forEach(function(el,n){
+  var d=kind==='alt'?(n%2?'l':'r'):kind==='right'?'r':kind==='left'?'l':kind==='up'?'u':'f';
+  if(el.matches('.ph'))d='z';
+  el.setAttribute('data-rv',d);el.style.setProperty('--d',Math.min(n,6)*0.12+'s');});});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('[data-rv]').forEach(function(el){io.observe(el)});})();
+</script>
 </body>
 </html>

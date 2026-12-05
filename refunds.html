@@ -45,10 +45,20 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 <footer class="foot"><div class="wrap">
 <div class="stack" style="max-width:22rem"><p class="logo">to see as it is</p>
 <p class="soft">Help people, heal the world. Help people remember who they came here to be.</p>
-<p><a class="link" href="https://cal.com/toseeasitis/coming-home-call" target="_blank" rel="noopener">Book my Coming Home call</a></p></div>
+<p><a class="link" href="/coming-home#apply">Apply for Coming Home</a></p></div>
 <ul><li><a href="/coming-home">Coming Home</a></li><li><a href="/store">Store</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li></ul>
 <ul><li><a href="/terms">Terms of use</a></li><li><a href="/privacy">Privacy policy</a></li><li><a href="/refunds">Refunds &amp; cancellations</a></li></ul>
 <ul><li><a href="https://instagram.com/deepshikhagovil" target="_blank" rel="noopener">Instagram @deepshikhagovil</a></li><li>support@toseeasitis.com</li><li class="soft small">© 2026 To See As It Is</li></ul>
-</div></footer>
+</div></footer><script>
+(function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+document.documentElement.classList.add('motion');
+document.querySelectorAll('section[data-m]').forEach(function(sec){var kind=sec.getAttribute('data-m');
+ sec.querySelectorAll(sec.getAttribute('data-mt')||'h2').forEach(function(el,n){
+  var d=kind==='alt'?(n%2?'l':'r'):kind==='right'?'r':kind==='left'?'l':kind==='up'?'u':'f';
+  if(el.matches('.ph'))d='z';
+  el.setAttribute('data-rv',d);el.style.setProperty('--d',Math.min(n,6)*0.12+'s');});});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('[data-rv]').forEach(function(el){io.observe(el)});})();
+</script>
 </body>
 </html>
