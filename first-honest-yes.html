@@ -68,17 +68,27 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fy{--sun:#3A3220;--sun-2:#1C1912;--ink2:#F3EBD6}:root:not([data-theme="light"]) .fy .label{color:#C9BC98}:root:not([data-theme="light"]) .fy-step,:root:not([data-theme="light"]) .fy-ticket{background:#26221A}}
 :root[data-theme="dark"] .fy{--sun:#3A3220;--sun-2:#1C1912;--ink2:#F3EBD6}
 :root[data-theme="dark"] .fy-step,:root[data-theme="dark"] .fy-ticket{background:#26221A}
+.fy-quote{border-left:3px solid var(--clay);padding-left:1rem;font-family:var(--display);font-size:1.25rem;line-height:1.35;max-width:34rem}
+.fy-quote small{display:block;font:500 .72rem/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#6B5F45;margin-top:.4rem}
+.fy-swap{display:grid;gap:.6rem;max-width:760px}
+.fy-swap div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;background:var(--sun-2);border-radius:12px;padding:.9rem 1.1rem}
+.fy-swap s{color:#6B5F45}
+.fy-swap span{font-weight:500}
+@media(max-width:560px){.fy-swap div{grid-template-columns:1fr;gap:.2rem}}
+.fy-note{max-width:640px}
+.fy-note p+p{margin-top:.9rem}
 </style>
 <div class="fy">
 
 <section><div class="wrap fy-hero">
   <div class="stack">
-    <p class="label">Mini-course · ₹499</p>
+    <p class="label">For the woman with a "good" job, and something of her own she keeps saying "later" to</p>
     <h1>The First <em>Honest Yes</em></h1>
     <p class="lede read" style="color:inherit"><strong>Spend your first 10 minutes on something you keep saying "later" to—during the course, not as homework.</strong></p>
-    <p class="read">A 75-minute self-paced mini-course. Name what you've been putting off, start it, and choose a realistic time to come back to it.</p>
-    <p class="read" style="opacity:.75">No quitting your job. No needing anyone's approval. No homework to catch up on.</p>
+    <p class="read">A ₹499, 75-minute self-paced mini-course. Name what you've been putting off, start it, and choose a realistic time to come back to it.</p>
+    <p class="read" style="opacity:.75">You don't need to know your purpose first. No quitting your job. No needing anyone's approval. No homework to catch up on.</p>
     <div class="btns"><a class="btn btn-main" href="/first-honest-yes#start">₹499 · Start tonight</a></div>
+    <p class="fy-quote">"I have decided to invest some time and money into some fashion designing certificate… the one thing I always wanted to do but postponed it from long."<small>From my free 3 days</small></p>
   </div>
   <div class="fy-photo">
     <img src="assets/img/yellow-cat-notebook.webp" alt="Deepshikha in a yellow top, laughing, sitting beside a cat and her notebook" width="1050" height="1400">
@@ -88,7 +98,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 
 <section class="fy-later"><div class="wrap stack-lg" style="max-width:900px">
   <div class="stack"><p class="label">Your later list</p>
-  <h2>There's something you keep saying you'll do <em>when work gets less busy.</em></h2></div>
+  <h2>You haven't forgotten it. <em>You keep moving it to later.</em></h2></div>
   <ul class="fy-list">
     <li>the class you keep almost booking</li>
     <li>the idea in your notes app</li>
@@ -96,25 +106,38 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
     <li>"it's just a hobby"</li>
     <li>"when work calms down"</li>
   </ul>
-  <p class="lede" style="color:inherit">It was never about time. A should answers before you do. And <strong>clarity is not the entry fee:</strong> you don't need to know your purpose to begin.</p>
+  <p class="lede" style="color:inherit">It was never about time. A should answers before you do. And <strong>clarity is not the entry fee.</strong></p>
+  <div class="fy-swap">
+    <div><s>"I need to find my purpose."</s><span>"What's one thing I keep coming back to?"</span></div>
+    <div><s>"I'll start when work calms down."</s><span>"What's a small start with the life I have?"</span></div>
+    <div><s>"I need to feel ready."</s><span>"I can give it 10 minutes and see."</span></div>
+  </div>
 </div></section>
 
 <section><div class="wrap stack center" style="max-width:780px">
   <p class="big-quote">Not another course you finish and save for later. A course you finish having already begun.</p>
 </div></section>
 
-<section style="padding-top:0"><div class="wrap stack-lg">
+<section style="padding-top:0"><div class="wrap fy-note stack">
+  <p class="label">Why I made this</p>
+  <h2>I kept waiting for work <em>to calm down, too.</em></h2>
+  <div>
+    <p>I had the "right" life: a good job, a salary, parents who were proud. And a list of things I'd do "later".</p>
+    <p>For years I blamed my hours. But whenever I thought about something I wanted, the same voice answered first: be practical, you're not ready, later.</p>
+    <p>What helped wasn't thinking about it for another year. It was saying what I wanted out loud, and taking a step before I talked myself out of it.</p>
+    <p><strong>So I made this: a guided space to hear what you want and give it ten real minutes, without changing your whole life.</strong></p>
+    <p class="sign" style="margin-top:.6rem">Deepshikha</p>
+  </div>
+</div></section>
+
+<section class="fy-later" id="start"><div class="wrap stack-lg">
   <div class="stack"><p class="label">6 short lessons · about 75 minutes</p>
   <h2>Hear it. Trust it. <em>Live it.</em></h2></div>
   <div class="fy-steps">
-    <div class="fy-step"><b>Hear it</b><p>Pause before the "should". Then name what you want, out loud, not on a blank page.</p><p class="soft small">1 · Pause before the should<br>2 · I want vs I should</p></div>
-    <div class="fy-step"><b>Trust it</b><p>Is it a feeling, someone's approval, or a real limit? Then make the yes small enough to keep.</p><p class="soft small">3 · What's really in the way<br>4 · A small yes, what "done" means, a backup step</p></div>
-    <div class="fy-step"><b>Live it</b><p>Timer on. Your first 10 minutes, before you log off. Then pick when you come back.</p><p class="soft small">5 · Your first 10 minutes<br>6 · Make room again, no self-blame if you miss it</p></div>
+    <div class="fy-step"><b>Hear it</b><p>Pause before the "should". Name the thing you keep putting off, out loud.</p></div>
+    <div class="fy-step"><b>Trust it</b><p>A feeling, someone's approval, or a real limit? Make the yes small enough to fit your life.</p></div>
+    <div class="fy-step"><b>Live it</b><p>Timer on. Your first 10 minutes, before you log off. Then choose when you come back.</p></div>
   </div>
-  <p class="big-quote" style="font-size:clamp(1.6rem,3.6vw,2.4rem)">The win: "I finally did something for myself."</p>
-</div></section>
-
-<section class="fy-later" id="start"><div class="wrap">
   <div class="fy-ticket">
     <p class="label">What you get</p>
     <ul>
@@ -125,14 +148,12 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
     </ul>
     <div class="fy-total"><s>₹3,300</s><b>₹499</b></div>
     <div class="btns"><a class="btn btn-main" href="/first-honest-yes#start">₹499 · Start tonight</a></div>
-    <p class="note">All sales are final. See the <a href="/refunds">refund policy</a>.</p>
+    <p class="note">Please read the <a href="/refunds">refund and cancellation policy</a> before you buy.</p>
   </div>
 </div></section>
 
 <section><div class="wrap stack-lg">
-  <div class="stack center"><p class="label">What women tell me</p>
-  <h2>From my free 3 days, <em>calls and Coming Home.</em></h2>
-  <p class="soft small">Real messages, shared anonymously. This course is new, so none are from it yet.</p></div>
+  <div class="stack center"><p class="label">From my free 3 days, calls and Coming Home</p></div>
   <div class="fy-proof">
     <img src="assets/img/loop-proof-divya-1.png" alt="Message: I have decided to invest some time and money into some fashion designing certificate, the one thing I always wanted to do but postponed it from long" loading="lazy">
     <img src="assets/img/msg-nishtha-change.png" alt="Message: My win is that I am being consistent… I feel more confident and I believe more in myself now" loading="lazy">
@@ -153,12 +174,17 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 <section style="padding-top:0"><div class="wrap stack-lg" style="max-width:760px">
   <h2>Quick <em>questions.</em></h2>
   <div class="faq">
-    <details><summary>What if I don't know what I want?</summary><div class="ans"><p>You don't need your purpose. You need one thing you keep postponing. Lesson 1 helps you hear it.</p></div></details>
-    <details><summary>I've bought courses I never finished.</summary><div class="ans"><p>This one ends with you having already begun. The 10 minutes happen inside it, so there's no homework left to feel guilty about.</p></div></details>
-    <details><summary>Is it live?</summary><div class="ans"><p>No. It's recorded, so you can start tonight. The voice notes come from me on Telegram for three days after.</p></div></details>
-    <details><summary>Do I have to quit my job?</summary><div class="ans"><p>No. One honest yes, ten minutes, and a time to come back.</p></div></details>
-    <details><summary>What if I want to go deeper?</summary><div class="ans"><p>That's <a href="/coming-home">Coming Home</a>, six weeks with me. Your first honest yes is already enough.</p></div></details>
+    <details><summary>What if I don't know what I want?</summary><div class="ans"><p>You don't need your purpose. Start with one thing you keep postponing: a class, an idea, something you used to enjoy. Lesson 1 helps you hear it.</p></div></details>
+    <details><summary>I've bought courses I never finished.</summary><div class="ans"><p>Here the first action is part of the course, not homework after it. You spend your 10 minutes before you finish.</p></div></details>
+    <details><summary>What if I'm short on time or money?</summary><div class="ans"><p>Your yes has to fit the life you have. No clearing your calendar, nothing expensive to buy. The whole course is about 75 minutes.</p></div></details>
+    <details><summary>What if I want to go deeper?</summary><div class="ans"><p>That's <a href="/coming-home">Coming Home</a>, six weeks with me. You don't need to decide that now.</p></div></details>
   </div>
+</div></section>
+
+<section class="fy-later"><div class="wrap stack center" style="max-width:720px;gap:1.4rem">
+  <p class="lede" style="color:inherit">Maybe it stays a hobby. Maybe you try it and learn it isn't for you. Maybe it becomes something you keep coming back to.</p>
+  <h2>Tonight, give it <em>10 real minutes.</em></h2>
+  <div class="btns" style="justify-content:center"><a class="btn btn-main" href="/first-honest-yes#start">₹499 · Start tonight</a></div>
 </div></section>
 
 </div>
