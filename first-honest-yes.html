@@ -29,149 +29,122 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 <body>
 <header class="nav"><div class="wrap"><a class="logo" href="/">to see as it is</a><nav aria-label="Main"><ul><li><a href="#start">Start tonight</a></li></ul></nav></div></header>
 <main>
-<section class="hero"><div class="hero-split short">
-  <div class="ph photo"><img src="assets/img/stripe-cover.webp" alt="Deepshikha laughing with her eyes closed, hand on her chest, in warm light" width="1200" height="1500"></div>
-  <div class="copy">
-    <p class="label">The First Honest Yes · a self-paced mini-course</p>
-    <h1 style="font-size:clamp(2.6rem,6vw,4.4rem)">The First <em>Honest Yes</em></h1>
-    <p class="lede read sub"><strong>Spend your first 10 minutes on something you keep saying "later" to—during the course, not as homework.</strong></p>
-    <p class="read">A 75-minute self-paced mini-course. Name what you've been putting off, start it, and choose a realistic time to come back to it.</p>
-    <p class="read soft">No quitting your job. No needing anyone's approval. No homework to catch up on.</p>
-    <div class="btns">
-      <a class="btn btn-main" href="/first-honest-yes#start">₹499 · Start tonight</a>
-      <a class="link" href="#inside">What happens in the 75 minutes</a>
-    </div>
-  </div>
-</div></section>
+<style>
+/* First Honest Yes: its own look (her note 6 Dec 2026: must not copy the Coming Home page). Sunlit, light, short. */
+.fy{--sun:#F4E2A1;--sun-2:#FBF3D6;--ink2:#1E1B14;--clay:#B5542D;background:var(--sun-2);color:var(--ink2)}
+.fy section{padding-block:clamp(3rem,7vw,5rem)}
+.fy .label::before{background:var(--clay)}
+.fy .label{color:#6B5F45}
+.fy h1,.fy h2{color:var(--ink2)}
+.fy .btn-main{background:var(--clay);border-color:var(--clay);color:#fff}
+.fy .btn-main:hover{background:transparent;color:var(--clay)}
+.fy-hero{display:grid;gap:2rem;align-items:center;padding-top:clamp(2rem,5vw,4rem)!important}
+@media(min-width:880px){.fy-hero{grid-template-columns:1.1fr .9fr;gap:4rem}}
+.fy-photo{position:relative;max-width:440px;margin-inline:auto;width:100%}
+.fy-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 75%;border-radius:220px 220px 10px 10px}
+.fy-timer{position:absolute;left:-14px;bottom:28px;background:var(--ink2);color:var(--sun);font:600 clamp(1.6rem,4vw,2.2rem)/1 var(--sans);letter-spacing:.04em;padding:.7rem 1rem;border-radius:10px;font-variant-numeric:tabular-nums}
+.fy-timer small{display:block;font:500 .62rem/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#E9DDB4;margin-top:.3rem}
+.fy h1{font-size:clamp(2.8rem,7vw,4.8rem)}
+.fy-later{background:var(--sun)}
+.fy-list{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.7rem}
+.fy-list li{font-family:var(--display);font-size:clamp(1.25rem,2.6vw,1.6rem);background:var(--sun-2);padding:.5rem 1rem;border-radius:40px;text-decoration:line-through;text-decoration-color:var(--clay);text-decoration-thickness:2px}
+.fy-steps{display:grid;gap:1rem}
+@media(min-width:760px){.fy-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fy-step{background:#fff;border-radius:14px;padding:1.5rem;display:flex;flex-direction:column;gap:.5rem}
+.fy-step b{font:600 .72rem/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--clay)}
+.fy-step p{font-size:1.05rem}
+.fy-ticket{background:#fff;border:2px dashed #D9C58A;border-radius:16px;padding:clamp(1.5rem,4vw,2.5rem);max-width:640px;margin-inline:auto;display:flex;flex-direction:column;gap:1.2rem}
+.fy-ticket ul{list-style:none;padding:0;margin:0}
+.fy-ticket li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid #EEE3C4}
+.fy-ticket li span:last-child{white-space:nowrap;color:#6B5F45}
+.fy-total{display:flex;align-items:baseline;gap:1rem}
+.fy-total s{color:#8A7E63;font-size:1.2rem}
+.fy-total b{font-family:var(--display);font-size:clamp(3rem,8vw,4.4rem);font-weight:500;line-height:1}
+.fy-proof{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center}
+.fy-proof img{max-width:300px;width:100%;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.12))}
+.fy .faq details{border-bottom:1px solid #E6D9B2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fy{--sun:#3A3220;--sun-2:#1C1912;--ink2:#F3EBD6}:root:not([data-theme="light"]) .fy .label{color:#C9BC98}:root:not([data-theme="light"]) .fy-step,:root:not([data-theme="light"]) .fy-ticket{background:#26221A}}
+:root[data-theme="dark"] .fy{--sun:#3A3220;--sun-2:#1C1912;--ink2:#F3EBD6}
+:root[data-theme="dark"] .fy-step,:root[data-theme="dark"] .fy-ticket{background:#26221A}
+</style>
+<div class="fy">
 
-<section data-m="alt" data-mt=".bubble" class="dark"><div class="wrap stack-lg">
-  <div class="stack read">
-    <p class="label">Where you are</p>
-    <h2>There's one thing you keep saying "later" to. <em>And later keeps winning.</em></h2>
-  </div>
-  <div class="scatter">
-    <p class="bubble b1"><span class="when">Your saved folder</span>Dozens of posts about it. Not one evening <em>actually doing it.</em></p>
-    <p class="bubble b2"><span class="when">"When work calms down"</span>You've been saying it since your first job. <em>Work never calmed down.</em></p>
-    <p class="bubble b3"><span class="when">At home</span>"First make yourself secure. All this can happen later." You nod, and put it back <em>in the drawer.</em></p>
-    <p class="bubble b4"><span class="when">In your own head</span>"It's just a hobby." "Who has time for this?" "Isn't it a bit selfish?" <em>In your voice. Not your words.</em></p>
-    <p class="bubble b5"><span class="when">Friday, 10 pm</span>You finally have an hour. It goes to your phone, because starting feels like <em>a whole thing.</em></p>
-  </div>
-</div></section>
-
-<section data-m="right" data-mt="h2,.ph"><div class="wrap split">
-  <div class="ph ph-tall"><img src="assets/img/rishikesh-tall.webp" alt="Deepshikha in a white dress by the river at sunset" width="901" height="1600" loading="lazy"></div>
+<section><div class="wrap fy-hero">
   <div class="stack">
-    <p class="label">Why it's called honest</p>
-    <h2>It was never about time. <em>A should keeps answering before you do.</em></h2>
-    <p class="lede">Somewhere you learned that what you want comes last. After work. After everyone's happy. After it's "useful".</p>
-    <p>So the thing that lights you up gets a label: a phase, a hobby, impractical, selfish. And every time it comes up, a should answers for you, so fast it sounds like your own voice.</p>
-    <p><strong>This course is the first time you answer it honestly.</strong> Not with a five-year plan. Not by changing your whole life tonight. One honest yes, said out loud, and then ten minutes of actually doing it.</p>
+    <p class="label">Mini-course · ₹499</p>
+    <h1>The First <em>Honest Yes</em></h1>
+    <p class="lede read" style="color:inherit"><strong>Spend your first 10 minutes on something you keep saying "later" to—during the course, not as homework.</strong></p>
+    <p class="read">A 75-minute self-paced mini-course. Name what you've been putting off, start it, and choose a realistic time to come back to it.</p>
+    <p class="read" style="opacity:.75">No quitting your job. No needing anyone's approval. No homework to catch up on.</p>
+    <div class="btns"><a class="btn btn-main" href="/first-honest-yes#start">₹499 · Start tonight</a></div>
+  </div>
+  <div class="fy-photo">
+    <img src="assets/img/yellow-cat-notebook.webp" alt="Deepshikha in a yellow top, laughing, sitting beside a cat and her notebook" width="1050" height="1400">
+    <p class="fy-timer">10:00<small>for you, tonight</small></p>
   </div>
 </div></section>
 
-<section data-m="fade" data-mt=".big-quote" class="band"><figure class="bg"><img src="assets/img/meghalaya-arm.webp" alt="" loading="lazy"></figure><div class="wrap stack center" style="max-width:820px;gap:1.8rem">
-  <p class="label">The difference</p>
+<section class="fy-later"><div class="wrap stack-lg" style="max-width:900px">
+  <div class="stack"><p class="label">Your later list</p>
+  <h2>It was never about time. <em>A should answers before you do.</em></h2></div>
+  <ul class="fy-list">
+    <li>the class you keep almost booking</li>
+    <li>the idea in your notes app</li>
+    <li>the thing you used to love</li>
+    <li>"it's just a hobby"</li>
+    <li>"when work calms down"</li>
+  </ul>
+</div></section>
+
+<section><div class="wrap stack center" style="max-width:780px">
   <p class="big-quote">Not another course you finish and save for later. A course you finish having already begun.</p>
 </div></section>
 
-<section data-m="up" data-mt=".week" id="inside"><div class="wrap stack-lg">
-  <div class="stack read">
-    <p class="label">Inside the 75 minutes</p>
-    <h2>Hear it. Trust it. <em>Live it.</em></h2>
-    <p class="lede">Six short lessons. Do it in one evening, or across a few. The ten minutes happen inside the course, with me, not after it.</p>
-  </div>
-  <ol class="weeks">
-    <li class="week"><span class="n">01</span><div><span class="phase">Hear it</span><h3>Pause before the should</h3></div><p class="soft">A short pause with your breath, so the first answer you hear is yours, not the reflex.</p></li>
-    <li class="week"><span class="n">02</span><div><span class="phase">Hear it</span><h3>What you want, and what you should</h3></div><p class="soft">You name the thing you keep postponing, and the should that keeps answering for you. Out loud, or in a voice note to yourself. No blank page.</p></li>
-    <li class="week"><span class="n">03</span><div><span class="phase">Trust it</span><h3>What's actually in the way</h3></div><p class="soft">A feeling, someone's approval, or a real limit like time or money. Each one needs a different answer, and you find yours.</p></li>
-    <li class="week"><span class="n">04</span><div><span class="phase">Trust it</span><h3>A yes small enough to keep</h3></div><p class="soft">You shrink it to something you can start tonight, decide what "done" looks like, and pick a backup step for the days that go sideways.</p></li>
-    <li class="week"><span class="n">05</span><div><span class="phase">Live it</span><h3>Your first 10 minutes</h3></div><p class="soft">Timer on. You do it, right there in the lesson. Not this weekend. Not when work calms down.</p></li>
-    <li class="week"><span class="n">06</span><div><span class="phase">Live it</span><h3>Choose when you come back</h3></div><p class="soft">A real time for round two, one that fits your actual week, and what to do if you miss it. No starting over. No beating yourself up.</p></li>
-  </ol>
-</div></section>
-
-<section data-m="right" data-mt="h2,.vstack li,.vtotal" class="dark" id="value"><div class="wrap stack-lg">
-  <div class="stack read"><p class="label">Everything you get</p>
-  <h2>Four things, <em>one honest yes.</em></h2></div>
-  <ol class="vstack">
-    <li><strong>The First Honest Yes course</strong><span class="v">₹1,500</span><span class="soft">Six short lessons, about 75 minutes including your first 10 minutes. Self-paced. Start tonight.</span></li>
-    <li><strong>The Six-Prompt, Two-Answer Yes Card</strong><span class="v">₹300</span><span class="soft">Six prompts that walk you from "later" to the ten minutes you'll give it. Write your answers, or say them into a voice note.</span></li>
-    <li><strong>The Before-I-Talk-Myself-Out-of-It Pause</strong><span class="v">₹500</span><span class="soft">A short guided audio for the moment "later" or "is this selfish?" shows up. It ends right where your ten minutes begin.</span></li>
-    <li><strong>The Don't-Lose-Your-Yes voice notes</strong><span class="v">₹1,000</span><span class="soft">Three days of voice notes from me on Telegram after the course, so your yes doesn't go back in the drawer.</span></li>
-  </ol>
-  <div class="vtotal"><s>₹3,300</s><b>₹499</b></div>
-  <div class="btns"><a class="btn btn-main" href="/first-honest-yes#start">₹499 · Start tonight</a></div>
-</div></section>
-
-<section data-m="fade" data-mt=".wall figure"><div class="wrap stack-lg">
-  <div class="stack read"><p class="label">What happens when later gets a yes</p>
-  <h2>"The one thing I always wanted to do, <em>but postponed it from long."</em></h2>
-  <p class="soft">From women in my free 3 days and in Coming Home. The First Honest Yes is new, so none of these are from it yet. Their words, not a promise.</p>
-  </div>
-  <div class="wall">
-    <figure><img src="assets/img/loop-proof-divya-1.png" alt="Message: But still I have decided to invest some time and money into some fashion designing certificate as this is the one thing I think I always wanted to do but postponed it from long" loading="lazy"></figure>
-    <figure><img src="assets/img/msg-nishtha-activities.png" alt="Message: Writing it, saying it out loud is really helping" loading="lazy"></figure>
-    <figure><img src="assets/img/loop-proof-divya-2.png" alt="Message: I think I should give one more chance to my dream" loading="lazy"></figure>
+<section style="padding-top:0"><div class="wrap stack-lg">
+  <div class="stack"><p class="label">6 short lessons · about 75 minutes</p>
+  <h2>Hear it. Trust it. <em>Live it.</em></h2></div>
+  <div class="fy-steps">
+    <div class="fy-step"><b>Hear it</b><p>Pause, and name the thing you keep putting off. Out loud, not on a blank page.</p></div>
+    <div class="fy-step"><b>Trust it</b><p>See what's really in the way, and make the yes small enough to keep.</p></div>
+    <div class="fy-step"><b>Live it</b><p>Timer on. Your first 10 minutes, inside the course. Then pick when you come back.</p></div>
   </div>
 </div></section>
 
-<section><div class="wrap stack-lg">
-  <div class="stack center" style="max-width:760px">
-    <p class="label">Read this first</p>
-    <h2>Who this is <em>for.</em></h2>
-  </div>
-  <div class="fit">
-    <div class="fit-card yes">
-      <h3>This IS for you if</h3>
-      <ul class="marks">
-      <li>There's one thing you keep pushing to "when work gets less busy". <strong>You already know what it is.</strong></li>
-      <li>You've spent more time saving posts about it than doing it.</li>
-      <li>You're done with courses that turn into homework you feel guilty about.</li>
-      <li>You can give it 75 minutes. Tonight, or over a few evenings.</li>
+<section class="fy-later" id="start"><div class="wrap">
+  <div class="fy-ticket">
+    <p class="label">What you get</p>
+    <ul>
+      <li><span>The First Honest Yes course</span><span>₹1,500</span></li>
+      <li><span>The Six-Prompt, Two-Answer Yes Card</span><span>₹300</span></li>
+      <li><span>The Before-I-Talk-Myself-Out-of-It Pause (audio)</span><span>₹500</span></li>
+      <li><span>Don't-Lose-Your-Yes voice notes from me, 3 days on Telegram</span><span>₹1,000</span></li>
     </ul>
-    </div>
-    <div class="fit-card no">
-      <h3>This is <span class="caps">NOT</span> for you if</h3>
-      <ul class="marks">
-      <li>You want someone to hand you your life purpose in 75 minutes.</li>
-      <li>You want a plan to quit your job.</li>
-      <li>You'll watch the lessons and skip the ten minutes. <strong>The ten minutes ARE the course.</strong></li>
-    </ul>
-    </div>
-  </div>
-</div></section>
-
-<section id="start" class="dark"><div class="wrap split" style="align-items:start">
-  <div class="stack">
-    <p class="label">Start tonight</p>
-    <p class="price">₹499</p>
-    <p class="soft">The course (about 75 minutes) · the Yes Card · the Pause audio · 3 days of voice notes from me on Telegram</p>
+    <div class="fy-total"><s>₹3,300</s><b>₹499</b></div>
     <div class="btns"><a class="btn btn-main" href="/first-honest-yes#start">₹499 · Start tonight</a></div>
-    <p class="note">All sales are final. Please read the <a href="/refunds">refund policy</a> before you buy.</p>
-  </div>
-  <div class="stack">
-    <p class="label">A note from me</p>
-    <p>For years I had a list of things I'd do "when work calms down". Web design. Airbnb co-hosting. UGC. Each one died out, and I blamed my job.</p>
-    <p>It wasn't the hours. It was the should that answered every time: who do you think you are, be practical, later. <strong>What finally moved me was saying what I wanted out loud, and doing something about it before my head could argue.</strong></p>
-    <p>That's all this is. A small yes you actually keep. Your first one.</p>
-    <p class="sign">love, Deepshikha</p>
+    <p class="note">All sales are final. See the <a href="/refunds">refund policy</a>.</p>
   </div>
 </div></section>
 
-<section><div class="wrap stack-lg" style="max-width:860px">
-  <div class="stack"><p class="label">Questions people ask me</p><h2>Before you <em>start.</em></h2></div>
-  <div class="faq">
-    <details><summary>How long does it really take?</summary><div class="ans"><p>About 75 minutes, and that includes your first ten minutes of doing the thing. Do it in one evening or split it over a few. It's self-paced: you start the moment you pay.</p></div></details>
-    <details><summary>What if I don't know what I want?</summary><div class="ans"><p>You don't need your purpose for this. You need one thing you keep postponing, and most people think of it the second they read the word "later". If nothing comes, lessons 1 and 2 are built for exactly that.</p></div></details>
-    <details><summary>Is this about hobbies?</summary><div class="ans"><p>Only if that's where your "later" lives. It could be a class you keep almost booking, an idea you keep circling, something you used to love, or a conversation you keep putting off. The course isn't about the thing. It's about the should that keeps answering for you.</p></div></details>
-    <details><summary>I'm exhausted after work. Will I actually do this?</summary><div class="ans"><p>It's built for a tired weekday evening. Short lessons, no writing marathon, and the ten minutes happen inside the course, so there's nothing left to "catch up on" later.</p></div></details>
-    <details><summary>What if I miss the time I choose to come back?</summary><div class="ans"><p>That's lesson 6. You plan for the miss before it happens, so missing a day is a small reset, not proof that you can't stick to anything.</p></div></details>
-    <details><summary>Do I have to quit my job or tell my family?</summary><div class="ans"><p>No. You don't need anyone's approval, and nothing here asks you to change your whole life. One honest yes, ten minutes, and a time to come back.</p></div></details>
-    <details><summary>Is it live?</summary><div class="ans"><p>No. The lessons, the card and the audio are recorded by me, so you can start tonight. The voice notes come from me on Telegram for three days after.</p></div></details>
-    <details><summary>What if I want to go deeper after?</summary><div class="ans"><p>If this wakes up something bigger, a whole life you want to feel like yours, that's what <a href="/coming-home">Coming Home</a> is: six weeks with me and live group calls. No pressure. Your first honest yes is already enough.</p></div></details>
+<section><div class="wrap stack-lg" style="max-width:900px">
+  <div class="stack center"><p class="label">From women who stopped saying later</p>
+  <p class="soft small">From my free 3 days and Coming Home. This course is new, so none are from it yet.</p></div>
+  <div class="fy-proof">
+    <img src="assets/img/loop-proof-divya-1.png" alt="Message: But still I have decided to invest some time and money into some fashion designing certificate as this is the one thing I think I always wanted to do but postponed it from long" loading="lazy">
+    <img src="assets/img/msg-nishtha-activities.png" alt="Message: Writing it, saying it out loud is really helping" loading="lazy">
   </div>
-  <div class="btns"><a class="btn btn-main" href="/first-honest-yes#start">₹499 · Start tonight</a></div>
 </div></section>
+
+<section style="padding-top:0"><div class="wrap stack-lg" style="max-width:760px">
+  <h2>Quick <em>questions.</em></h2>
+  <div class="faq">
+    <details><summary>What if I don't know what I want?</summary><div class="ans"><p>You don't need your purpose. You need one thing you keep postponing. Lesson 1 helps you hear it.</p></div></details>
+    <details><summary>Is it live?</summary><div class="ans"><p>No. It's recorded, so you can start tonight. The voice notes come from me on Telegram for three days after.</p></div></details>
+    <details><summary>Do I have to quit my job?</summary><div class="ans"><p>No. One honest yes, ten minutes, and a time to come back.</p></div></details>
+    <details><summary>What if I want to go deeper?</summary><div class="ans"><p>That's <a href="/coming-home">Coming Home</a>, six weeks with me. Your first honest yes is already enough.</p></div></details>
+  </div>
+</div></section>
+
+</div>
 
 </main>
 <footer class="foot"><div class="wrap">
