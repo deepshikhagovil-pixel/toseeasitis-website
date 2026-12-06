@@ -60,8 +60,10 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 .fy-total{display:flex;align-items:baseline;gap:1rem}
 .fy-total s{color:#8A7E63;font-size:1.2rem}
 .fy-total b{font-family:var(--display);font-size:clamp(3rem,8vw,4.4rem);font-weight:500;line-height:1}
-.fy-proof{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center}
-.fy-proof img{max-width:300px;width:100%;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.12))}
+.fy-proof{columns:2;column-gap:.9rem}
+@media(min-width:760px){.fy-proof{columns:3}}
+@media(min-width:1080px){.fy-proof{columns:4}}
+.fy-proof img{width:100%;height:auto;margin:0 0 .9rem;break-inside:avoid;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.12))}
 .fy .faq details{border-bottom:1px solid #E6D9B2}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fy{--sun:#3A3220;--sun-2:#1C1912;--ink2:#F3EBD6}:root:not([data-theme="light"]) .fy .label{color:#C9BC98}:root:not([data-theme="light"]) .fy-step,:root:not([data-theme="light"]) .fy-ticket{background:#26221A}}
 :root[data-theme="dark"] .fy{--sun:#3A3220;--sun-2:#1C1912;--ink2:#F3EBD6}
@@ -125,12 +127,24 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
   </div>
 </div></section>
 
-<section><div class="wrap stack-lg" style="max-width:900px">
-  <div class="stack center"><p class="label">From women who stopped saying later</p>
-  <p class="soft small">From my free 3 days and Coming Home. This course is new, so none are from it yet.</p></div>
+<section><div class="wrap stack-lg">
+  <div class="stack center"><p class="label">What women tell me</p>
+  <h2>From my free 3 days, <em>calls and Coming Home.</em></h2>
+  <p class="soft small">Real messages, shared anonymously. This course is new, so none are from it yet.</p></div>
   <div class="fy-proof">
-    <img src="assets/img/loop-proof-divya-1.png" alt="Message: But still I have decided to invest some time and money into some fashion designing certificate as this is the one thing I think I always wanted to do but postponed it from long" loading="lazy">
+    <img src="assets/img/loop-proof-divya-1.png" alt="Message: I have decided to invest some time and money into some fashion designing certificate, the one thing I always wanted to do but postponed it from long" loading="lazy">
+    <img src="assets/img/msg-nishtha-change.png" alt="Message: My win is that I am being consistent… I feel more confident and I believe more in myself now" loading="lazy">
+    <img src="assets/img/loop-proof-cried.png" alt="Message: I am on day 1 today, I did the activity. I cried a lot while writing down answers to those questions" loading="lazy">
+    <img src="assets/img/msg-1.png" alt="Message: That it felt like I am living it… it felt so real and not something like I can't do it" loading="lazy">
+    <img src="assets/img/loop-proof-divya-2.png" alt="Message: I think I should give one more chance to my dream" loading="lazy">
+    <img src="assets/img/msg-v2-3.png" alt="Message: After talking to you, I genuinely feel so much lighter" loading="lazy">
+    <img src="assets/img/msg-2.png" alt="Message: I am able to have my early mornings back… I look forward to your course videos daily… I cry a lot while meditating and feel so relieved" loading="lazy">
+    <img src="assets/img/loop-proof-loop-a2.png" alt="Message: Writing these down really helped me get to understanding what issues are actually bothering me" loading="lazy">
     <img src="assets/img/msg-nishtha-activities.png" alt="Message: Writing it, saying it out loud is really helping" loading="lazy">
+    <img src="assets/img/msg-v2-4.png" alt="Message: Everything about your masterclass was amazing, the questions you asked which we usually don't ask, the confidence you gave me" loading="lazy">
+    <img src="assets/img/msg-subhoda.png" alt="Message: You appreciated the small steps we took… I will opt that as well" loading="lazy">
+    <img src="assets/img/msg-5.png" alt="Message: Hey found it and accessed the course, really loved it" loading="lazy">
+    <img src="assets/img/msg-4.png" alt="Message: Done and felt so relieved and happy, thank you for this" loading="lazy">
   </div>
 </div></section>
 
