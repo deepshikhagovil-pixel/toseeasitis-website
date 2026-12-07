@@ -202,7 +202,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
   <form id="apply-form" class="card-form" novalidate>
     <label for="a-name">Your name</label><input id="a-name" name="name" required maxlength="120" autocomplete="name">
     <label for="a-email">Your email <span style="font-size:.85em;font-weight:400;text-transform:none;letter-spacing:0;opacity:.8">(my reply lands here 😉)</span></label><input id="a-email" name="email" type="email" required maxlength="200" autocomplete="email">
-    <label for="a-ig">Your Instagram <span style="font-size:.85em;font-weight:400;text-transform:none;letter-spacing:0;opacity:.8">(i would LOVE to connect 🤍)</span></label><input id="a-ig" name="instagram" maxlength="80" placeholder="@">
+    <label for="a-ig">Your Instagram <span style="font-size:.85em;font-weight:400;text-transform:none;letter-spacing:0;opacity:.8">(i would LOVE to connect 🤍)</span></label><input id="a-ig" name="instagram" required maxlength="80" placeholder="@">
     <label for="a-now">Where are you right now in your life, work, purpose or business? What feels unclear, off, or in transition?</label><textarea id="a-now" name="now_life" required maxlength="3000" rows="4"></textarea>
     <label for="a-tried">What have you already tried to figure this out or move through it?</label><textarea id="a-tried" name="tried" required maxlength="3000" rows="3"></textarea>
     <label for="a-want">What are you wanting from these six weeks?</label><textarea id="a-want" name="want" required maxlength="3000" rows="3"></textarea>
@@ -215,7 +215,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
     <select id="a-money" name="money_ok" required><option value="">Choose one</option><option value="yes">Yes</option><option value="plan">I'd need to plan for it</option><option value="not_now">Not right now</option></select>
     <label for="a-call">Which weekly live call time suits you better?</label>
     <select id="a-call" name="call_time" required><option value="">Choose one</option><option value="evening">Evenings</option><option value="morning">Mornings</option><option value="either">Either works</option></select>
-    <label for="a-q">Anything you want to ask me or share before I read your application? (optional)</label><textarea id="a-q" name="question" maxlength="2000" rows="3"></textarea>
+    <label for="a-q">Anything you want to ask me or share before I read your application?</label><textarea id="a-q" name="question" required maxlength="2000" rows="3"></textarea>
     <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <button class="btn btn-main" type="submit">Send my application</button>
     <p class="soft small" id="apply-msg" role="status"></p>
@@ -226,8 +226,8 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 (function(){var f=document.getElementById('apply-form'),m=document.getElementById('apply-msg');
 f.addEventListener('submit',function(e){e.preventDefault();if(f.website.value)return;
  var d={};['name','email','instagram','now_life','tried','want','by_end','paid_thing','time_ok','money_ok','call_time','question'].forEach(function(k){var v=(f.elements[k].value||'').trim();if(v)d[k]=v;});
- var miss=['name','email','now_life','tried','want','by_end','paid_thing','time_ok','money_ok','call_time'].filter(function(k){return !d[k];});
- if(miss.length||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email||'')){m.textContent='Please fill in every question (only Instagram and the last one are optional) and check your email.';f.elements[miss[0]||'email'].focus();return;}
+ var miss=['name','email','instagram','now_life','tried','want','by_end','paid_thing','time_ok','money_ok','call_time','question'].filter(function(k){return !d[k];});
+ if(miss.length||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email||'')){m.textContent='Please fill in every question and check your email.';f.elements[miss[0]||'email'].focus();return;}
  var b=f.querySelector('button');b.disabled=true;m.textContent='Sending…';
  fetch('https://ycpwjvdfjbecgiejxmbd.supabase.co/rest/v1/applications',{method:'POST',headers:{'apikey':'sb_publishable_3IBqgJy0PGiL16dAfO3_Cw_6SxYbQjp','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(d)})
  .then(function(r){if(!r.ok)throw 0;f.innerHTML='<h3>Thank you, '+d.name.replace(/[<>&]/g,'')+' 🤍</h3><p>I\'ve got your application. I\'ll read it myself and reply to '+d.email.replace(/[<>&]/g,'')+' within 48 hours. Keep an eye on your spam folder too.</p>';if(window.gtag)gtag('event','generate_lead',{method:'coming_home_application'});})
