@@ -57,6 +57,15 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 .fy-ticket ul{list-style:none;padding:0;margin:0}
 .fy-ticket li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid #EEE3C4}
 
+.fy-pay{display:flex;flex-direction:column;gap:.7rem}
+.fy-pay[hidden]{display:none}
+.fy-pay input{font:inherit;font-size:1rem;padding:.85rem 1rem;border:1.5px solid #D9C58A;border-radius:10px;background:#fff;color:#141A15;width:100%}
+.fy-pay input:focus{outline:2px solid #C9A227;outline-offset:1px;border-color:#C9A227}
+.fy-pay .btn{width:100%;justify-content:center;border:0;cursor:pointer;font:inherit}
+.fy-pay .btn[disabled]{opacity:.6;cursor:wait}
+.fy-pay-msg{min-height:1.2em;font-size:.92rem;margin:0}
+.fy-pay-msg.err{color:#A33}
+.fy-paid{background:#F3F8EE;border:1.5px solid #9BC48A;border-radius:12px;padding:1rem 1.1rem}
 .fy-total{display:flex;align-items:baseline;gap:1rem}
 .fy-total s{color:#8A7E63;font-size:1.2rem}
 .fy-total b{font-family:var(--display);font-size:clamp(3rem,8vw,4.4rem);font-weight:500;line-height:1}
@@ -180,7 +189,14 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
       <li><span>Don't-Lose-Your-Yes voice notes from me: one a day for 3 days after you finish, in your members area</span></li>
     </ul>
     <div class="fy-total"><b>₹499</b></div>
-    <div class="btns"><a class="btn btn-main" href="/first-honest-yes#start">₹499 · Get the course and start tonight</a></div>
+    <div class="btns" id="fy-pay-off"><a class="btn btn-main" href="/first-honest-yes#start">₹499 · Get the course and start tonight</a></div>
+    <form class="fy-pay" id="fy-pay" data-on="off" hidden novalidate>
+      <input name="name" autocomplete="name" placeholder="Your name" required>
+      <input name="email" type="email" autocomplete="email" placeholder="Email (your login comes here)" required>
+      <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Phone number" required>
+      <button class="btn btn-main" type="submit">Pay ₹499</button>
+      <p class="fy-pay-msg" id="fy-pay-msg" role="status"></p>
+    </form>
     <p class="note">How it works: pay by UPI or card → your login arrives by email → all 6 lessons open in your members area, yours for life. The voice notes are pre-recorded by me and open one a day after you finish, with an email when each is ready. No group, no live calls: it's yours, at your pace. Please read the <a href="/refunds">refund and cancellation policy</a> before you buy.</p>
   </div>
 </div></section>
@@ -228,6 +244,35 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 
 </div>
 
+<script>
+/* On-page checkout (7 Dec 2026): Razorpay Standard Checkout. The order is made by our server (Supabase function "checkout"); the secret key never touches this page. */
+(function(){var f=document.getElementById('fy-pay');if(!f||f.dataset.on!=='on')return;
+f.hidden=false;var off=document.getElementById('fy-pay-off');if(off)off.style.display='none';
+var API='https://ycpwjvdfjbecgiejxmbd.supabase.co/functions/v1/checkout',msg=document.getElementById('fy-pay-msg'),btn=f.querySelector('button');
+var s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.async=true;document.head.appendChild(s);
+function say(t,err){msg.textContent=t;msg.className='fy-pay-msg'+(err?' err':'');}
+function post(b){return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');return j;});});}
+f.addEventListener('submit',function(e){e.preventDefault();
+ var d={name:f.name.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim()};
+ if(!d.name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)||d.phone.replace(/\D/g,'').length<10){say('Please add your name, email and a 10-digit phone number.',1);return;}
+ if(!window.Razorpay){say('One second, the payment window is loading. Tap again.',1);return;}
+ btn.disabled=true;say('Opening the payment window…');
+ post({action:'order',product:'first-honest-yes',name:d.name,email:d.email,phone:d.phone}).then(function(o){
+  var rz=new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:'INR',name:'To See As It Is',description:o.label,
+   prefill:{name:d.name,email:d.email,contact:d.phone},readonly:{email:true,contact:true},theme:{color:'#0F1F16'},
+   handler:function(p){say('Confirming your payment…');post({action:'verify',order_id:p.razorpay_order_id,payment_id:p.razorpay_payment_id,signature:p.razorpay_signature}).then(function(){
+     f.outerHTML='<div class="fy-paid"><b>You\'re in 🤍</b><p style="margin:.4rem 0 0">Your login is on its way to <b>'+d.email.replace(/[<>&]/g,'')+'</b>. Not there in 5 minutes? Check Promotions or Spam, or write to support@toseeasitis.com.</p></div>';
+     if(window.gtag)gtag('event','purchase',{value:499,currency:'INR',items:[{item_name:'The First Honest Yes'}]});
+    }).catch(function(){say('Payment received. If your login email doesn\'t arrive in 10 minutes, write to support@toseeasitis.com with your payment id: '+p.razorpay_payment_id,1);});},
+   modal:{ondismiss:function(){btn.disabled=false;say('');}}});
+  rz.on('payment.failed',function(r){btn.disabled=false;say((r.error&&r.error.description)||'Payment didn\'t go through. Please try again.',1);});
+  rz.open();
+ }).catch(function(err){btn.disabled=false;say(err.message,1);});
+});
+// Every "₹499" button on the page scrolls to this box and puts the cursor in the name field.
+document.querySelectorAll('a[href$="#start"]').forEach(function(a){a.addEventListener('click',function(){setTimeout(function(){f.name.focus({preventScroll:true});},600);});});
+})();
+</script>
 <script>
 (function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var root=document.querySelector('.fy');if(!root)return;document.documentElement.classList.add('fym');
