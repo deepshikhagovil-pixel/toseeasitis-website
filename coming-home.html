@@ -203,18 +203,19 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
     <label for="a-name">Your name</label><input id="a-name" name="name" required maxlength="120" autocomplete="name">
     <label for="a-email">Email (I reply here)</label><input id="a-email" name="email" type="email" required maxlength="200" autocomplete="email">
     <label for="a-ig">Instagram handle (optional)</label><input id="a-ig" name="instagram" maxlength="80" placeholder="@">
-    <label for="a-now">Where are you right now? Your work, your life, what feels off.</label><textarea id="a-now" name="now_life" required maxlength="3000" rows="4"></textarea>
-    <label for="a-tried">What have you already tried?</label><textarea id="a-tried" name="tried" required maxlength="3000" rows="3"></textarea>
-    <label for="a-want">What do you want from these six weeks?</label><textarea id="a-want" name="want" required maxlength="3000" rows="3"></textarea>
-    <label for="a-paid">Week 5 is about your first paid thing. Is earning from something of your own part of what you want?</label>
+    <label for="a-now">Where are you right now in your life, work, purpose or business? What feels unclear, off, or in transition?</label><textarea id="a-now" name="now_life" required maxlength="3000" rows="4"></textarea>
+    <label for="a-tried">What have you already tried to figure this out or move through it?</label><textarea id="a-tried" name="tried" required maxlength="3000" rows="3"></textarea>
+    <label for="a-want">What are you wanting from these six weeks?</label><textarea id="a-want" name="want" required maxlength="3000" rows="3"></textarea>
+    <label for="a-end">If Coming Home helped you feel more connected to yourself and your direction, what would be different by the end?</label><textarea id="a-end" name="by_end" required maxlength="3000" rows="3"></textarea>
+    <label for="a-paid">Week 5 is about creating your first paid thing. Is earning from something of your own part of what you want right now?</label>
     <select id="a-paid" name="paid_thing" required><option value="">Choose one</option><option value="yes">Yes</option><option value="maybe">Maybe, I'm not sure yet</option><option value="no">No, I want something else</option></select>
     <label for="a-time">Can you give it about 2 to 3 hours a week for six weeks?</label>
     <select id="a-time" name="time_ok" required><option value="">Choose one</option><option value="yes">Yes</option><option value="not_sure">Not sure</option></select>
-    <label for="a-money">Is ₹49,999 workable for you right now?</label>
+    <label for="a-money">The investment for Coming Home is ₹49,999. Is that workable for you right now if it feels like the right fit?</label>
     <select id="a-money" name="money_ok" required><option value="">Choose one</option><option value="yes">Yes</option><option value="plan">I'd need to plan for it</option><option value="not_now">Not right now</option></select>
-    <label for="a-call">Which suits you better for the weekly live call?</label>
+    <label for="a-call">Which weekly live call time suits you better?</label>
     <select id="a-call" name="call_time" required><option value="">Choose one</option><option value="evening">Evenings</option><option value="morning">Mornings</option><option value="either">Either works</option></select>
-    <label for="a-q">Anything you want to ask me? (optional)</label><textarea id="a-q" name="question" maxlength="2000" rows="3"></textarea>
+    <label for="a-q">Anything you want to ask me or share before I read your application? (optional)</label><textarea id="a-q" name="question" maxlength="2000" rows="3"></textarea>
     <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <button class="btn btn-main" type="submit">Send my application</button>
     <p class="soft small" id="apply-msg" role="status"></p>
@@ -224,8 +225,8 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 <script>
 (function(){var f=document.getElementById('apply-form'),m=document.getElementById('apply-msg');
 f.addEventListener('submit',function(e){e.preventDefault();if(f.website.value)return;
- var d={};['name','email','instagram','now_life','tried','want','paid_thing','time_ok','money_ok','call_time','question'].forEach(function(k){var v=(f.elements[k].value||'').trim();if(v)d[k]=v;});
- var miss=['name','email','now_life','tried','want','paid_thing','time_ok','money_ok','call_time'].filter(function(k){return !d[k];});
+ var d={};['name','email','instagram','now_life','tried','want','by_end','paid_thing','time_ok','money_ok','call_time','question'].forEach(function(k){var v=(f.elements[k].value||'').trim();if(v)d[k]=v;});
+ var miss=['name','email','now_life','tried','want','by_end','paid_thing','time_ok','money_ok','call_time'].filter(function(k){return !d[k];});
  if(miss.length||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email||'')){m.textContent='Please fill in every question (only Instagram and the last one are optional) and check your email.';f.elements[miss[0]||'email'].focus();return;}
  var b=f.querySelector('button');b.disabled=true;m.textContent='Sending…';
  fetch('https://ycpwjvdfjbecgiejxmbd.supabase.co/rest/v1/applications',{method:'POST',headers:{'apikey':'sb_publishable_3IBqgJy0PGiL16dAfO3_Cw_6SxYbQjp','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(d)})
