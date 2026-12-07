@@ -219,6 +219,8 @@ async function bootInner(){
   const [{ data: enr }, { data: cs }] = await Promise.all([SB.from("enrolments").select("course_id").eq("email", S.user.email.toLowerCase()), SB.from("courses").select("id,slug")]);
   S.CH = (cs || []).find(c => c.slug === "coming-home")?.id;
   const inCH = (enr || []).some(e => e.course_id === S.CH), inLoop = (enr || []).some(e => (cs || []).find(c => c.id === e.course_id)?.slug === "loop");
+  const inFhy = (enr || []).some(e => (cs || []).find(c => c.id === e.course_id)?.slug === "first-honest-yes");
+  if (!inCH && !isAdmin && inFhy) { location.replace("/members/first-honest-yes/"); return; } // First Honest Yes buyers have their own page (7 Dec 2026)
   if (!inCH && !isAdmin && inLoop) { location.replace("/members/loop/"); return; } // LOOP-only people live on their own page (1 Dec 2026)
   if (!inCH && !isAdmin) { show("v-none"); return; }
   await loadCourse(); show("v-course");
