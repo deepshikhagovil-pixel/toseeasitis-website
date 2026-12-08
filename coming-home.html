@@ -202,15 +202,21 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
   <form id="apply-form" class="card-form" novalidate>
     <label for="a-name">Your name</label><input id="a-name" name="name" required maxlength="120" autocomplete="name">
     <label for="a-email">Your email <span style="font-size:.85em;font-weight:400;text-transform:none;letter-spacing:0;opacity:.8">(my reply lands here 😉)</span></label><input id="a-email" name="email" type="email" required maxlength="200" autocomplete="email">
-    <label for="a-ig">Your Instagram <span style="font-size:.85em;font-weight:400;text-transform:none;letter-spacing:0;opacity:.8">(i would LOVE to connect 🤍)</span></label><input id="a-ig" name="instagram" required maxlength="80" placeholder="@">
-    <label for="a-now">Where are you right now in your life, work, purpose or business? What feels unclear, off, or in transition?</label><textarea id="a-now" name="now_life" required maxlength="3000" rows="4"></textarea>
+    <label for="a-ig">Your Instagram <span style="font-size:.85em;font-weight:400;text-transform:none;letter-spacing:0;opacity:.8">(I’d love to connect 🤍)</span></label><input id="a-ig" name="instagram" required maxlength="80" placeholder="@">
+    <label for="a-now">Where are you right now in your life, work, purpose, or business? What feels unclear, off, or in transition?</label><textarea id="a-now" name="now_life" required maxlength="3000" rows="4"></textarea>
+    <label for="a-nolonger">What feels like it’s no longer working for you?<br><span style="font-size:.85em;font-weight:400;text-transform:none;letter-spacing:0;opacity:.8">This could be a way of living, working, choosing, hiding, delaying, overthinking, or trying to figure it all out alone.</span></label><textarea id="a-nolonger" name="no_longer" required maxlength="3000" rows="3"></textarea>
     <label for="a-tried">What have you already tried to figure this out or move through it?</label><textarea id="a-tried" name="tried" required maxlength="3000" rows="3"></textarea>
     <label for="a-want">What are you wanting from these six weeks?</label><textarea id="a-want" name="want" required maxlength="3000" rows="3"></textarea>
     <label for="a-end">If Coming Home helped you feel more connected to yourself and your direction, what would be different by the end?</label><textarea id="a-end" name="by_end" required maxlength="3000" rows="3"></textarea>
+    <label for="a-ready">What part of you feels ready for this support now?</label><textarea id="a-ready" name="ready_part" required maxlength="3000" rows="3"></textarea>
+    <label for="a-scared">Is there any part of you that feels scared, unsure, or resistant? If yes, what is it saying?</label><textarea id="a-scared" name="resistance" required maxlength="3000" rows="3"></textarea>
     <label for="a-paid">Week 5 is about creating your first paid thing. Is earning from something of your own part of what you want right now?</label>
     <select id="a-paid" name="paid_thing" required><option value="">Choose one</option><option value="yes">Yes</option><option value="maybe">Maybe, I'm not sure yet</option><option value="no">No, I want something else</option></select>
-    <label for="a-time">Can you give it about 2 to 3 hours a week for six weeks?</label>
+    <label for="a-paidwhat">If yes, what kind of paid thing feels alive for you right now, even if it’s not clear yet?<br><span style="font-size:.85em;font-weight:400;text-transform:none;letter-spacing:0;opacity:.8">Optional</span></label><textarea id="a-paidwhat" name="paid_what" maxlength="3000" rows="3"></textarea>
+    <label for="a-time">Can you give this about 2–3 hours a week for six weeks?</label>
     <select id="a-time" name="time_ok" required><option value="">Choose one</option><option value="yes">Yes</option><option value="not_sure">Not sure</option></select>
+    <label for="a-willing">Are you willing to show up, be coached, reflect honestly, and take small brave actions during the six weeks?</label>
+    <select id="a-willing" name="willing" required><option value="">Choose one</option><option value="yes">Yes</option><option value="not_sure">I’m not sure yet</option></select>
     <label for="a-money">The investment for Coming Home is ₹49,999. Is that workable for you right now if it feels like the right fit?</label>
     <select id="a-money" name="money_ok" required><option value="">Choose one</option><option value="yes">Yes</option><option value="plan">I'd need to plan for it</option><option value="not_now">Not right now</option></select>
     <label for="a-call">Which weekly live call time suits you better?</label>
@@ -225,8 +231,8 @@ document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id==='free
 <script>
 (function(){var f=document.getElementById('apply-form'),m=document.getElementById('apply-msg');
 f.addEventListener('submit',function(e){e.preventDefault();if(f.website.value)return;
- var d={};['name','email','instagram','now_life','tried','want','by_end','paid_thing','time_ok','money_ok','call_time','question'].forEach(function(k){var v=(f.elements[k].value||'').trim();if(v)d[k]=v;});
- var miss=['name','email','instagram','now_life','tried','want','by_end','paid_thing','time_ok','money_ok','call_time','question'].filter(function(k){return !d[k];});
+ var d={};['name','email','instagram','now_life','no_longer','tried','want','by_end','ready_part','resistance','paid_thing','paid_what','time_ok','willing','money_ok','call_time','question'].forEach(function(k){var v=(f.elements[k].value||'').trim();if(v)d[k]=v;});
+ var miss=['name','email','instagram','now_life','no_longer','tried','want','by_end','ready_part','resistance','paid_thing','time_ok','willing','money_ok','call_time','question'].filter(function(k){return !d[k];});
  if(miss.length||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email||'')){m.textContent='Please fill in every question and check your email.';f.elements[miss[0]||'email'].focus();return;}
  var b=f.querySelector('button');b.disabled=true;m.textContent='Sending…';
  fetch('https://ycpwjvdfjbecgiejxmbd.supabase.co/rest/v1/applications',{method:'POST',headers:{'apikey':'sb_publishable_3IBqgJy0PGiL16dAfO3_Cw_6SxYbQjp','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(d)})
