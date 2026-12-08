@@ -211,7 +211,7 @@ async function renderNow(){
   const wk = S.weeks.find(w => w.week === L.week);
   $("l-where").textContent = wk ? wk.title : ""; $("l-title").textContent = L.title; $("l-desc").textContent = L.description || "";
   $("l-media").replaceChildren(); $("l-actions").replaceChildren();
-  if (!L.bunny_video_id) $("l-media").append(el("div",{className:"soon",style:"flex:1 1 100%",innerHTML:"<b>This one is being added 🤍</b><br><span class='small'>I'm recording it now. It will be right here, and you'll get an email when it's in.</span>"}));
+  if (!L.bunny_video_id) $("l-media").append(el("div",{className:"soon",style:"flex:1 1 100%",innerHTML:"<b>This one is being added 🤍</b><br><span class='small'>I'm recording it for the founding round. It will be right here within 7 days of your purchase, and you'll get an email the day it's in.</span>"}));
   else {
     const b = el("button",{className:"btn main",type:"button",textContent: L.kind === "audio" ? "🎧 Play" : "▶ Play"});
     b.onclick = async () => { b.disabled = true; b.textContent = "Opening…";
