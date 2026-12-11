@@ -263,6 +263,7 @@ const SIG={'Light Spring':'#F9A98B','Warm Spring':'#FF8C42','Bright Spring':'#00
 const SPOTS=[['chin','Tap the bottom of your chin'],['skin','Now tap your cheek'],['hair','Now tap your hair'],['eye','Last one: tap your iris']];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ev=n=>{try{window.clarity&&window.clarity('event',n)}catch(_){}};
 const store={get(k){try{return JSON.parse(localStorage.getItem('ts_'+k))}catch(_){return null}},set(k,v){try{localStorage.setItem('ts_'+k,JSON.stringify(v))}catch(_){}}};
 let img=null, baseIm=null, pts={}, spot=0, ans=[], qi=0, season=null, near=null, hist=['home'];
 
@@ -283,7 +284,7 @@ function go(id,push=true){
   $('progi').style.width=(n/TOTAL*100)+'%';$('stepn').textContent=inFlow&&id!=='an'?`${n}/${TOTAL}`:'';
   window.scrollTo(0,0);
 }
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ev('1_start');go(b.dataset.go);});
 $('back').onclick=()=>{
   const cur=hist.pop();
   if(cur==='q'&&qi>0){qi--;hist.push('q');renderQ();return;}
@@ -312,7 +313,7 @@ function loadFile(f){
     $('drop').hidden=true;$('tapper').hidden=false;$('noPhoto').parentElement.hidden=true;
   };im.src=URL.createObjectURL(f);
 }
-$('file').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0]);};
+$('file').onchange=e=>{if(e.target.files[0]){ev('2_photo');loadFile(e.target.files[0]);}};
 cv.addEventListener('click',e=>{
   if(!baseIm||spot>=SPOTS.length)return;
   const r=cv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*cv.width/r.width),y=Math.round((e.clientY-r.top)*cv.height/r.height);
@@ -325,8 +326,8 @@ cv.addEventListener('click',e=>{
 $('undo').onclick=()=>{if(spot>0){spot--;delete pts[SPOTS[spot][0]];paint();}};
 $('skipSpot').onclick=()=>{if(spot<SPOTS.length){pts[SPOTS[spot][0]]=null;spot++;paint();}};
 $('newPhoto').onclick=()=>{$('file').value='';$('file').click();};
-$('photoNext').onclick=()=>{qi=0;go('q');renderQ();};
-$('noPhoto').onclick=()=>{img=null;baseIm=null;pts={};qi=0;go('q');renderQ();};
+$('photoNext').onclick=()=>{ev('3_tapped');qi=0;go('q');renderQ();};
+$('noPhoto').onclick=()=>{ev('3_nophoto');img=null;baseIm=null;pts={};qi=0;go('q');renderQ();};
 
 // ---- questions ----
 function renderQ(){
@@ -354,7 +355,7 @@ function score(){
   const a=pick(dims[0][0]);let b=pick(dims[1][0]);if(b===a)b=pick(dims[2][0]);return[a,b];
 }
 function analyse(){
-  [season,near]=score();
+  [season,near]=score();ev('4_result');
   store.set('state',{img,pts,ans,season,near});
   go('an');const rows=[...$('an').children];rows.forEach(r=>r.className='');
   rows.forEach((r,i)=>{setTimeout(()=>{r.className='on';},i*650);setTimeout(()=>{r.className='on done';r.querySelector('i').textContent='✓';},i*650+550);});
@@ -396,9 +397,9 @@ function showResult(){
 // ---- payment ----
 const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||'');const IN=/Calcutta|Kolkata/.test(tz)||!PAY_USD;
 $('pr').textContent=IN?PRICE_INR:PRICE_USD;
-function unlock(){$('wall').classList.remove('locked');store.set('paid',1);}
+function unlock(){ev('6_paid');$('wall').classList.remove('locked');store.set('paid',1);}
 $('buy').onclick=()=>{
-  const link=IN?PAY_INR:PAY_USD;
+  ev('5_buy_click');const link=IN?PAY_INR:PAY_USD;
   if(link){store.set('state',{img,pts,ans,season,near});location.href=link;return;}
   if(/toseeasitis\.com$/.test(location.hostname)){$('buyMsg').textContent='Checkout opens in a few minutes. Your result is saved on this phone.';return;}
   $('buyMsg').textContent='Preview: payment link not added yet.';unlock();
@@ -406,7 +407,7 @@ $('buy').onclick=()=>{
 $('again').onclick=()=>{ans=[];qi=0;img=null;baseIm=null;pts={};$('drop').hidden=false;$('tapper').hidden=true;$('noPhoto').parentElement.hidden=false;$('file').value='';hist=['home'];go('home',false);};
 
 // ---- colour card ----
-$('save').onclick=()=>{
+$('save').onclick=()=>{ev('7_card');
   const d=S[season],c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,1080,1350);
   const fin=()=>{
