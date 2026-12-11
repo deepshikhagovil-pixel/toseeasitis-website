@@ -7,7 +7,7 @@
 <meta name="claude:search" content="True Season is a colour analysis app: take a selfie, tap four spots, answer nine one-tap questions and get your colour season out of twelve. It drapes colours under your chin on your own photo, like a stylist's draping session, and gives a palette, colours to avoid, lipsticks and metals. Also called seasonal colour analysis or find your colours.">
 <meta name="description" content="A stylist's draping session on your phone. Find your colour season in two minutes. One payment, no subscription, your photo never leaves your phone.">
 <meta property="og:title" content="True Season: find the colours that make your face glow">
-<meta property="og:description" content="Your face draped in all 12 seasons. Two minutes. Pay once.">
+<meta property="og:description" content="See which colours make you look magnetic, expensive and fresh, on your own selfie. Two minutes. Pay once.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -123,9 +123,30 @@ button:focus-visible,.card:focus-visible,label:focus-within{outline:2px solid va
 .offer li::before{content:"✓";font-weight:700}
 .price{display:flex;align-items:baseline;gap:10px;margin:6px 0 16px}
 .price b{font-family:"Instrument Serif",serif;font-weight:400;font-size:52px;line-height:1}
+.moodlay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:start;margin-top:18px}
+.moodstage{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:var(--soft)}
+.moodstage img,.moodstage .solid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.moodstage .on{opacity:1}
+.moodcap{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.62);color:#fff;border-radius:16px;padding:10px 14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.moodcap b{font-family:"Instrument Serif",serif;font-weight:400;font-size:26px;display:block;line-height:1.1}
+.moods{display:grid;gap:10px}
+.mood{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);transition:border-color .15s}
+.mood.on{border-color:var(--ink);background:var(--soft)}
+.mood .dots3{display:flex;flex:none}
+.mood .dots3 i{width:26px;height:26px;border-radius:50%;border:2px solid var(--bg);margin-left:-8px}
+.mood .dots3 i:first-child{margin-left:0}
+.mood b{display:block;font-weight:600}
+.mood span.mut{font-size:13px;display:block;line-height:1.35}
+.when{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;margin-top:14px}
+.when div{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:18px;padding:14px}
+.when i{width:44px;height:44px;border-radius:12px;flex:none}
+.when b{display:block}
+details.cmp{margin-top:48px;border-top:1px solid var(--line);padding-top:18px}
+details.cmp summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.what{font-size:15px;color:var(--mut);margin-top:6px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:28px max(16px,4vw)}
 footer div{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:760px){.hero,.reshead{grid-template-columns:minmax(0,1fr)}.hero{padding-top:28px}.fan{max-width:380px}.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.moodlay{grid-template-columns:minmax(0,1fr)}.hero,.reshead{grid-template-columns:minmax(0,1fr)}.hero{padding-top:28px}.fan{max-width:380px}.how{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.screen.on{animation:none}*{transition:none!important}}
 </style>
 <script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zk2vw2aj0l");</script>
@@ -193,6 +214,7 @@ footer div{max-width:1180px;margin:0 auto;display:flex;justify-content:space-bet
     <div>
       <p class="mut">Your season</p>
       <h1 id="rName"></h1>
+      <p class="what">Your season is your colour family, not the weather. You wear these colours all year.</p>
       <p id="rLine" style="font-size:19px;margin-top:14px"></p>
       <div class="strip" id="rStrip"></div>
       <p class="mut small" id="rNear"></p>
@@ -202,7 +224,8 @@ footer div{max-width:1180px;margin:0 auto;display:flex;justify-content:space-bet
 
   <div class="wall locked" id="wall">
     <div class="paid">
-      <div class="sec" id="rAll12"></div>
+      <div class="sec" id="rMood"></div>
+      <div class="sec" id="rWhen"></div>
       <div class="sec"><h3>Your palette</h3><p class="mut">Wear these near your face: tops, scarves, collars, earrings.</p><div class="chips" id="rPal"></div></div>
       <div class="sec cols">
         <div class="box"><h3>Your neutrals</h3><p class="mut small">Your black, white and grey.</p><div class="chips" id="rNeu"></div></div>
@@ -212,11 +235,12 @@ footer div{max-width:1180px;margin:0 auto;display:flex;justify-content:space-bet
         <div class="box"><h3>Lipsticks</h3><div class="lips" id="rLips"></div></div>
         <div class="box"><h3>Metals</h3><p id="rMetal"></p><h3 style="margin-top:18px">How to wear it</h3><p id="rWear"></p></div>
       </div>
+      <details class="cmp" id="rCmp"><summary>Compare: you in all 12 colour families</summary><div id="rAll12"></div></details>
       <div class="sec" style="text-align:center"><button class="btn" id="save">Save my colour card</button><p class="mut small" id="saveMsg"></p></div>
     </div>
     <div class="offer">
-      <h3>See your face in every colour</h3>
-      <ul><li>Your face draped in all 12 seasons</li><li>Your 16-colour palette and neutrals</li><li>Colours to keep away from your face</li><li>Lipsticks and metals for your season</li><li>A colour card to save and share</li></ul>
+      <h3>Your colours for every mood</h3>
+      <ul><li>Your colours to look magnetic, expensive, cute, fresh and powerful, on your own face</li><li>What to wear for a date, an interview, a wedding</li><li>Your 16-colour palette and neutrals</li><li>Colours to keep away from your face</li><li>Lipsticks and metals for your season</li><li>A colour card to save and share</li></ul>
       <div class="price"><b id="pr"></b><span class="mut">once, no subscription</span></div>
       <button class="btn full" id="buy">Unlock my colours</button>
       <p class="mut small" id="buyMsg" style="text-align:center"></p>
@@ -381,13 +405,51 @@ function drape(col,px,py){
 const fig=(col,cap,you)=>{const u=drape(col,400,500);return u?`<figure class="dt${you?' you':''}"><img src="${u}" alt="${esc(cap)}"><figcaption>${esc(cap)}</figcaption></figure>`:'';};
 const chips=cols=>cols.map(h=>`<div style="background:${esc(h)}"><small>${esc(h.toUpperCase())}</small></div>`).join('');
 
+// ---- moods (picked from her own palette, so every colour stays in her season) ----
+const hsl=h=>{const n=parseInt(h.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let H=0,S=0;if(d){S=d/(1-Math.abs(2*l-1));H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H=(H*60+360)%360;}return{h:H,s:S,l};};
+function cname(hex){const{h,s,l}=hsl(hex);
+  if(l>.93)return'white';if(l<.1)return'black';
+  if(s<.15)return l>.75?'pearl grey':l>.5?'soft grey':l>.3?'charcoal':'deep charcoal';
+  if(s<.35&&h<55)return l>.7?'beige':l>.45?'camel':'chocolate';
+  const B=[[12,'red'],[25,'coral'],[40,'orange'],[52,'mustard'],[64,'yellow'],[85,'lime'],[100,'olive'],[150,'green'],[172,'emerald'],[188,'teal'],[200,'aqua'],[215,'sky blue'],[235,'blue'],[255,'cobalt'],[285,'purple'],[315,'plum'],[338,'fuchsia'],[352,'pink'],[361,'red']];
+  let n=B.find(b=>h<b[0])[1];
+  if(n==='olive'&&l>.55)n='lime';if(n==='blue'&&l<.3)n='navy';if(n==='cobalt'&&l<.3)n='midnight blue';if(n==='purple'&&l>.7)n='lilac';if(n==='plum'&&l>.65)n='orchid';if(n==='fuchsia'&&l<.35)n='wine';if(n==='red'&&l<.3)n='burgundy';if(n==='red'&&l>.65)n='rose';if(n==='pink'&&l<.35)n='berry';if(n==='coral'&&l>.72)n='peach';if(n==='orange'&&l<.35)n='rust';if(n==='mustard'&&l<.4)n='bronze';if(n==='green'&&l<.25)n='forest green';
+  const m=s<.45?'dusty ':l>.78?'soft ':l<.28&&!/navy|wine|burgundy|berry|rust|bronze|forest|midnight|charcoal/.test(n)?'deep ':'';
+  return m+n;}
+const MOODS=[
+ ['Magnetic','Dates, parties, when you want them to look twice.',c=>{const x=hsl(c);return(x.h<22||x.h>300)?x.s*(1-Math.abs(x.l-.42))*2+1:x.s*(1-Math.abs(x.l-.38))*.6;}],
+ ['Expensive','Weddings, dinners, looking put-together without trying.',c=>{const x=hsl(c);return(1-x.l)*1.4+(x.s<.5?.4:0)+(x.h>150&&x.h<330&&x.l<.4?.3:0);}],
+ ['Cute & soft','Brunch, day dates, looking sweet and easy to talk to.',c=>{const x=hsl(c);return x.l*1.5+((x.h<45||x.h>270)?.8:0)-(x.l>.95?1:0);}],
+ ['Fresh & awake','Mornings, travel, the days you slept five hours.',c=>{const x=hsl(c);return(x.h>70&&x.h<205?1.2:0)+x.s*.6+(x.l>.35&&x.l<.8?.5:0);}],
+ ['Powerful','Interviews, presentations, being taken seriously.',c=>{const x=hsl(c);return(x.h>195&&x.h<290?1.2:0)+x.s*.5+(1-x.l)*.8+(x.l<.12?.6:0);}]
+];
+function moods(d){const used=new Set(),pool=[...d.p,...d.n.filter(h=>!d.p.includes(h))];
+  return MOODS.map(([n,t,f])=>{const pick=pool.filter(h=>!used.has(h)).sort((a,b)=>f(b)-f(a)).slice(0,3);pick.forEach(h=>used.add(h));return{n,t,c:pick};});}
+let moodTimer=null;
+function renderMoods(d){
+  const M=moods(d),frames=[];M.forEach((m,mi)=>m.c.forEach(h=>frames.push({mi,h})));
+  const u=frames.map(f=>pts.chin?drape(f.h,400,500):null);
+  $('rMood').innerHTML=`<h3>Your colours for every mood</h3><p class="mut">All from your season. Tap a mood to see it on you.</p>
+   <div class="moodlay"><div class="moodstage" id="mStage">${frames.map((f,i)=>u[i]?`<img src="${u[i]}" alt="">`:`<div class="solid" style="background:${esc(f.h)}"></div>`).join('')}<div class="moodcap"><span id="mWhat" class="small"></span><b id="mName"></b></div></div>
+   <div class="moods">${M.map((m,i)=>`<button class="mood" data-m="${i}"><span class="dots3">${m.c.map(h=>`<i style="background:${esc(h)}"></i>`).join('')}</span><span><b>${esc(m.n)}</b><span class="mut">${esc(m.t)}</span></span></button>`).join('')}</div></div>`;
+  const els=[...$('mStage').querySelectorAll('img,.solid')],btns=[...$('rMood').querySelectorAll('.mood')];let k=0;
+  const show=i=>{k=(i+frames.length)%frames.length;const f=frames[k];els.forEach((e,j)=>e.classList.toggle('on',j===k));btns.forEach((b,j)=>b.classList.toggle('on',j===f.mi));$('mWhat').textContent=M[f.mi].n;$('mName').textContent=cname(f.h);};
+  const play=()=>{clearInterval(moodTimer);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)moodTimer=setInterval(()=>show(k+1),1800);};
+  btns.forEach((b,i)=>b.onclick=()=>{show(frames.findIndex(f=>f.mi===i));play();});
+  show(0);play();
+  const pickOne=(i,j=0)=>M[i].c[j]||d.p[0];
+  const W=[['Date night',pickOne(0),'top or dress'],['Interview',pickOne(4),'shirt or blazer'],['Wedding / festive',pickOne(1),'saree, lehenga or kurta'],['Everyday',pickOne(3),'tee or kurti'],['Photos',pickOne(0,1),'anything near your face'],['Lipstick',d.l[0][1],d.l[0][0].toLowerCase()]];
+  $('rWhen').innerHTML=`<h3>What to wear when</h3><div class="when">${W.map(([o,h,w])=>`<div><i style="background:${esc(h)}"></i><span><b>${esc(o)}</b><span class="mut small">${o==='Lipstick'?esc(w):esc(cname(h))+' '+esc(w)}</span></span></div>`).join('')}</div>`;
+}
+
 function showResult(){
   const d=S[season];
   $('rName').textContent=season;$('rLine').textContent=d.t;$('rNear').textContent=`Closest neighbour: ${near}. If a colour from there looks better on you, trust your eyes.`;
   $('rStrip').innerHTML=d.p.slice(0,8).map(h=>`<i style="background:${esc(h)}"></i>`).join('');
   $('rPair').innerHTML=pts.chin?`<div class="pair">${fig(d.p[3],'Glows',true)}${fig(d.a[0],'Drains')}</div>`:`<div class="box"><h3>See it on your face</h3><p class="mut">Add a selfie to see your colours draped under your chin.</p><button class="btn" id="addP">Add a selfie</button></div>`;
   if($('addP'))$('addP').onclick=()=>go('photo');
-  $('rAll12').innerHTML=pts.chin?`<h3>You, in all 12 seasons</h3><p class="mut">Look at your skin, not the colour: under-eyes, redness, the light in your face.</p><div class="grid">${Object.keys(SIG).map(k=>fig(SIG[k],k===season?k+' · you':k,k===season)).join('')}</div>`:'';
+  renderMoods(d);$('rCmp').hidden=!pts.chin;
+  $('rAll12').innerHTML=pts.chin?`<p class="mut">Look at your skin, not the colour: under-eyes, redness, the light in your face.</p><div class="grid">${Object.keys(SIG).map(k=>fig(SIG[k],k===season?k+' · you':k,k===season)).join('')}</div>`:'';
   $('rPal').innerHTML=chips(d.p);$('rNeu').innerHTML=chips(d.n);$('rAvoid').innerHTML=chips(d.a);
   $('rLips').innerHTML=d.l.map(([n,h])=>`<div class="lip"><i style="background:${esc(h)}"></i>${esc(n)}</div>`).join('');
   $('rMetal').textContent=d.m;$('rWear').textContent=d.w;
