@@ -8,6 +8,13 @@
 <meta name="description" content="A stylist's draping session on your phone. Find your colour season in two minutes. One payment, no subscription, your photo never leaves your phone.">
 <meta property="og:title" content="True Season: find the colours that make your face glow">
 <meta property="og:description" content="Your face draped in all 12 seasons. Two minutes. Pay once.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#121113">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="True Season">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -139,7 +146,7 @@ footer div{max-width:1180px;margin:0 auto;display:flex;justify-content:space-bet
       <h1>The colours that make your face glow.</h1>
       <p class="lede">A stylist's draping session on your phone. Take a selfie, answer nine one-tap questions, and see your own face in all twelve seasons.</p>
       <button class="btn" data-go="photo">Find my season</button>
-      <div class="trust"><span>2 minutes</span><span>Your photo stays on your phone</span><span>Pay once, keep it forever</span></div>
+      <div class="trust" id="trust"><span>2 minutes</span><span>Your photo stays on your phone</span><span>Pay once, keep it forever</span></div>
     </div>
     <svg class="fan" id="fan" viewBox="-45 40 610 380" role="img" aria-label="A fan of twelve colour swatches"></svg>
   </div>
@@ -215,7 +222,8 @@ footer div{max-width:1180px;margin:0 auto;display:flex;justify-content:space-bet
       <p class="mut small" id="buyMsg" style="text-align:center"></p>
     </div>
   </div>
-  <p style="text-align:center;margin-top:40px"><button class="link" id="again">Start again</button></p>
+  <div class="box" id="inst" hidden style="margin-top:40px;text-align:center"><h3>Keep True Season on your phone</h3><p class="mut" id="instT">Open it any time you shop, like an app.</p><button class="btn" id="instB">Add to home screen</button></div>
+  <p style="text-align:center;margin-top:28px"><button class="link" id="again">Start again</button></p>
 </div></section>
 </main>
 
@@ -412,6 +420,20 @@ $('save').onclick=()=>{
   if(u){const im=new Image();im.onload=()=>{g.save();g.beginPath();g.roundRect(260,60,560,640,40);g.clip();g.drawImage(im,260,60);g.restore();fin();};im.src=u;}
   else{d.p.slice(0,12).forEach((h,i)=>{g.save();g.translate(540,690);g.rotate((-48+i*96/11)*Math.PI/180);g.fillStyle=h;g.beginPath();g.roundRect(-38,-600,76,560,14);g.fill();g.restore();});fin();}
 };
+
+
+// ---- add to home screen ----
+{let dp=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const show=()=>{if(!standalone)$('inst').hidden=false;};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;show();});
+ if(ios)show();
+ $('instB').onclick=async()=>{
+   if(dp){dp.prompt();await dp.userChoice;dp=null;$('inst').hidden=true;return;}
+   $('instT').textContent=ios?'Tap the Share button (the square with the arrow) at the bottom of Safari, then "Add to Home Screen".':'Open your browser menu (⋮) and tap "Add to Home screen" or "Install app".';
+   $('instB').hidden=true;
+ };
+ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+}
 
 // ---- return from checkout ----
 {const st=store.get('state');
