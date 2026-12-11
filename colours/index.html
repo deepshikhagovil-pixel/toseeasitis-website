@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>True Season</title>
+<meta name="claude:search" content="True Season is a colour analysis app: take a selfie, tap four spots, answer nine one-tap questions and get your colour season out of twelve. It drapes colours under your chin on your own photo, like a stylist's draping session, and gives a palette, colours to avoid, lipsticks and metals. Also called seasonal colour analysis or find your colours.">
+<meta name="description" content="A stylist's draping session on your phone. Find your colour season in two minutes. One payment, no subscription, your photo never leaves your phone.">
+<meta property="og:title" content="True Season: find the colours that make your face glow">
+<meta property="og:description" content="Your face draped in all 12 seasons. Two minutes. Pay once.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE premium beauty product: quiet, exact, confident
+   IDEA the stylist's draping kit: a fan of fabric swatches, then your face under each colour
+   PICTURE landing = a fanned deck of 12 season swatches; result = your face draped glow vs drain
+   COLOUR white ground, near-black ink and buttons; every other colour comes from the swatches
+   TYPE Instrument Serif for names and headings + Inter for everything else
+   LAYOUT landing two columns on laptop, stacked on phone; the flow is a 520px app column with a top bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0d0f);--ink:light-dark(#121113,#f3f1f4);--mut:light-dark(#6f6b72,#a29da6);--line:light-dark(#ebe8ec,#29262b);--soft:light-dark(#f6f5f7,#18161a);--btn:light-dark(#121113,#f3f1f4);--btnInk:light-dark(#ffffff,#121113)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.015em;line-height:1.04;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,6.4vw,76px)}
+h2{font-size:clamp(34px,5vw,48px)}
+h3{font-size:26px}
+p{margin:.5em 0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,.card:focus-visible,label:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border-radius:999px;background:var(--btn);color:var(--btnInk);font-weight:600;font-size:16px;transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.full{width:100%}
+.link{text-decoration:underline;text-underline-offset:3px;color:var(--mut);font-size:15px;min-height:44px}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:0 max(16px,env(safe-area-inset-left))}
+.barin{max-width:1180px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-family:"Instrument Serif",serif;font-size:24px;letter-spacing:-.01em}
+.logo i{font-style:italic}
+.screen{display:none}
+.screen.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* landing */
+.hero{max-width:1180px;margin:0 auto;padding:clamp(32px,6vw,80px) max(16px,4vw) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.hero .lede{font-size:19px;color:var(--mut);max-width:30em;margin:18px 0 28px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:14px;color:var(--mut)}
+.trust span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ink);margin-right:8px;vertical-align:middle}
+.fan{width:100%;max-width:520px;margin:0 auto;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.12))}
+.how{max-width:1180px;margin:0 auto;padding:24px max(16px,4vw) 64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.how div{background:var(--soft);border-radius:24px;padding:26px}
+.how b{font-family:"Instrument Serif",serif;font-weight:400;font-size:44px;line-height:1;display:block;margin-bottom:10px}
+.how h3{font-size:24px;margin-bottom:6px}
+/* app */
+.app{max-width:560px;margin:0 auto;padding:20px max(16px,4vw) calc(40px + env(safe-area-inset-bottom))}
+.prog{height:3px;background:var(--line);border-radius:3px;overflow:hidden;flex:1;max-width:220px}
+.prog i{display:block;height:100%;background:var(--ink);width:0;transition:width .35s}
+.back{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:50%;font-size:22px}
+.step{font-size:13px;color:var(--mut);min-width:44px;text-align:right}
+.kicker{font-size:14px;color:var(--mut);margin:18px 0 8px}
+.tips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 22px}
+.tips span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+.drop{display:grid;place-items:center;text-align:center;gap:10px;border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:28px;min-height:300px;padding:30px;cursor:pointer;background:var(--soft)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop .plus{width:64px;height:64px;border-radius:50%;background:var(--btn);color:var(--btnInk);display:grid;place-items:center;font-size:30px;line-height:1}
+.stage{position:relative;border-radius:24px;overflow:hidden;background:var(--soft)}
+.stage canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+.ask{position:absolute;left:12px;right:12px;top:12px;background:color-mix(in srgb,#000 72%,transparent);color:#fff;border-radius:16px;padding:12px 14px;font-size:15px;display:flex;align-items:center;gap:10px;backdrop-filter:blur(6px)}
+.ask .sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;flex:none}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.on{background:#fff}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+.cards{display:grid;gap:10px;margin-top:22px}
+.card{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;min-height:64px;padding:16px 20px;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);font-size:17px;transition:border-color .15s,background .15s}
+.card:hover{border-color:color-mix(in srgb,var(--ink) 40%,transparent)}
+.card.sel{border-color:var(--ink);background:var(--soft)}
+.card .r{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+.card.sel .r{border:7px solid var(--ink)}
+.an{display:grid;gap:16px;margin:40px 0}
+.an div{display:flex;align-items:center;gap:14px;font-size:17px;opacity:.3;transition:opacity .4s}
+.an div.on{opacity:1}
+.an i{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:13px}
+.an div.done i{background:var(--ink);color:var(--bg)}
+.spin{width:72px;height:72px;margin:30px auto 0;display:block}
+/* result */
+.res{max-width:980px;margin:0 auto;padding:clamp(24px,4vw,56px) max(16px,4vw) 60px}
+.reshead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dt{margin:0;position:relative}
+.dt img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;display:block;background:var(--soft)}
+.dt figcaption{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);color:#111;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.dt.you figcaption{background:#111;color:#fff}
+.strip{display:flex;height:72px;border-radius:18px;overflow:hidden;margin:20px 0 8px}
+.strip i{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:12px}
+.chips div{border-radius:14px;aspect-ratio:1.1;position:relative;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.chips small{position:absolute;left:8px;bottom:6px;font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);letter-spacing:.02em}
+.sec{margin-top:48px}
+.sec>p{max-width:36em}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:16px}
+.box{background:var(--soft);border-radius:22px;padding:22px}
+.lips{display:grid;gap:10px;margin-top:10px}
+.lip{display:flex;align-items:center;gap:12px}
+.lip i{width:34px;height:34px;border-radius:50%;flex:none}
+.wall{position:relative;margin-top:48px}
+.wall.locked .paid{filter:blur(14px);pointer-events:none;user-select:none;max-height:900px;overflow:hidden}
+.offer{display:none}
+.wall.locked .offer{display:block;position:absolute;left:0;right:0;top:40px;margin:0 auto;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:30px;box-shadow:0 30px 80px rgba(0,0,0,.18)}
+.offer ul{list-style:none;padding:0;margin:16px 0 20px;display:grid;gap:10px}
+.offer li{display:flex;gap:10px}
+.offer li::before{content:"✓";font-weight:700}
+.price{display:flex;align-items:baseline;gap:10px;margin:6px 0 16px}
+.price b{font-family:"Instrument Serif",serif;font-weight:400;font-size:52px;line-height:1}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:28px max(16px,4vw)}
+footer div{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:760px){.hero,.reshead{grid-template-columns:minmax(0,1fr)}.hero{padding-top:28px}.fan{max-width:380px}.how{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}*{transition:none!important}}
+</style>
+<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zk2vw2aj0l");</script>
+</head>
+<body>
+<header class="bar"><div class="barin">
+  <button class="back" id="back" aria-label="Back" style="visibility:hidden">←</button>
+  <div class="logo" id="logo">True <i>Season</i></div>
+  <div class="prog" id="prog" hidden><i id="progi"></i></div>
+  <div class="step" id="stepn"></div>
+</div></header>
+
+<main>
+<!-- landing -->
+<section class="screen on" id="s-home">
+  <div class="hero">
+    <div>
+      <h1>The colours that make your face glow.</h1>
+      <p class="lede">A stylist's draping session on your phone. Take a selfie, answer nine one-tap questions, and see your own face in all twelve seasons.</p>
+      <button class="btn" data-go="photo">Find my season</button>
+      <div class="trust"><span>2 minutes</span><span>Your photo stays on your phone</span><span>Pay once, keep it forever</span></div>
+    </div>
+    <svg class="fan" id="fan" viewBox="-45 40 610 380" role="img" aria-label="A fan of twelve colour swatches"></svg>
+  </div>
+  <div class="how">
+    <div><b>1</b><h3>A selfie in daylight</h3><p class="mut">Tap your chin, cheek, hair and eye. We read your real undertone and contrast from the pixels.</p></div>
+    <div><b>2</b><h3>Nine one-tap questions</h3><p class="mut">The questions a colour stylist asks in person. No typing, no account.</p></div>
+    <div><b>3</b><h3>Your face, draped</h3><p class="mut">See which colours light you up and which ones drain you, on your own photo.</p></div>
+  </div>
+</section>
+
+<!-- photo -->
+<section class="screen" id="s-photo"><div class="app">
+  <p class="kicker">Step 1 of 2</p>
+  <h2>Start with a selfie</h2>
+  <p class="mut">The best light is a window in front of you. It never leaves your phone.</p>
+  <div class="tips"><span>Daylight</span><span>No filter</span><span>Hair off your face</span><span>Bare skin if you can</span></div>
+  <label class="drop" id="drop"><input type="file" id="file" accept="image/*"><span class="plus">+</span><b>Choose a photo</b><span class="mut small">or take one now</span></label>
+  <div id="tapper" hidden>
+    <div class="stage" id="stage"><div class="ask"><span class="sw" id="askSw"></span><span id="askT"></span><span class="dots" id="dots"></span></div></div>
+    <div class="row"><button class="link" id="undo">Undo last tap</button><button class="link" id="skipSpot">Skip this spot</button></div>
+    <button class="btn full" id="photoNext" style="margin-top:14px" disabled>Continue</button>
+    <p style="text-align:center"><button class="link" id="newPhoto">Use a different photo</button></p>
+  </div>
+  <p style="text-align:center;margin-top:18px"><button class="link" id="noPhoto">Continue without a photo</button></p>
+</div></section>
+
+<!-- questions -->
+<section class="screen" id="s-q"><div class="app">
+  <p class="kicker" id="qk"></p>
+  <h2 id="qt"></h2>
+  <div class="cards" id="qo"></div>
+</div></section>
+
+<!-- analysing -->
+<section class="screen" id="s-an"><div class="app">
+  <svg class="spin" viewBox="0 0 72 72" id="spin"></svg>
+  <h2 style="text-align:center;margin-top:20px">Reading your colouring</h2>
+  <div class="an" id="an"><div><i>1</i>Undertone: warm, cool or neutral</div><div><i>2</i>Depth: light to deep</div><div><i>3</i>Contrast: soft to clear</div><div><i>4</i>Draping you in 12 seasons</div></div>
+</div></section>
+
+<!-- result -->
+<section class="screen" id="s-res"><div class="res">
+  <div class="reshead">
+    <div>
+      <p class="mut">Your season</p>
+      <h1 id="rName"></h1>
+      <p id="rLine" style="font-size:19px;margin-top:14px"></p>
+      <div class="strip" id="rStrip"></div>
+      <p class="mut small" id="rNear"></p>
+    </div>
+    <div id="rPair"></div>
+  </div>
+
+  <div class="wall locked" id="wall">
+    <div class="paid">
+      <div class="sec" id="rAll12"></div>
+      <div class="sec"><h3>Your palette</h3><p class="mut">Wear these near your face: tops, scarves, collars, earrings.</p><div class="chips" id="rPal"></div></div>
+      <div class="sec cols">
+        <div class="box"><h3>Your neutrals</h3><p class="mut small">Your black, white and grey.</p><div class="chips" id="rNeu"></div></div>
+        <div class="box"><h3>Keep away from your face</h3><p class="mut small">Fine for trousers and bags.</p><div class="chips" id="rAvoid"></div></div>
+      </div>
+      <div class="sec cols">
+        <div class="box"><h3>Lipsticks</h3><div class="lips" id="rLips"></div></div>
+        <div class="box"><h3>Metals</h3><p id="rMetal"></p><h3 style="margin-top:18px">How to wear it</h3><p id="rWear"></p></div>
+      </div>
+      <div class="sec" style="text-align:center"><button class="btn" id="save">Save my colour card</button><p class="mut small" id="saveMsg"></p></div>
+    </div>
+    <div class="offer">
+      <h3>See your face in every colour</h3>
+      <ul><li>Your face draped in all 12 seasons</li><li>Your 16-colour palette and neutrals</li><li>Colours to keep away from your face</li><li>Lipsticks and metals for your season</li><li>A colour card to save and share</li></ul>
+      <div class="price"><b id="pr"></b><span class="mut">once, no subscription</span></div>
+      <button class="btn full" id="buy">Unlock my colours</button>
+      <p class="mut small" id="buyMsg" style="text-align:center"></p>
+    </div>
+  </div>
+  <p style="text-align:center;margin-top:40px"><button class="link" id="again">Start again</button></p>
+</div></section>
+</main>
+
+<footer><div><span>True Season</span><span>A styling guide, not a science test. Photos are read on your device and never uploaded.</span></div></footer>
+
+<script>
+{
+// ===== settings =====
+const PAY_INR='', PAY_USD='', PRICE_INR='₹299', PRICE_USD='$9';
+const S={
+'Light Spring':{t:'Warm, light and fresh. Soft brights look like sunshine on you; heavy dark colours swallow you.',p:['#F7C9A9','#F9A98B','#FFD27F','#F6E27F','#B8E0A2','#8FD3C1','#7EC8E3','#9BB7E0','#F4A7B9','#E98A8A','#FFE5B4','#F28C6B','#6CC0A8','#FFB347','#F2B5A0','#D4B483'],n:['#FFF8E7','#D9B98B','#B8AFA3','#3E5C8A'],a:['#000000','#6D1A36','#333333','#A48A99','#556B2F','#C9D3DC'],l:[['Peach','#F2A07B'],['Warm pink','#F08080'],['Coral','#FF7F50']],m:'Light gold and rose gold.',w:'Wear the light warm colours near your face. Swap black for soft navy or camel.'},
+'Warm Spring':{t:'Golden, warm and lively. Sunny clear colours light you up; cool icy shades make you look tired.',p:['#FFB000','#FF8C42','#FF6B4A','#E9573F','#F4A261','#FFD166','#9ACD32','#3CB371','#2AB7A9','#20B2AA','#6495ED','#E07A5F','#F28482','#C19A6B','#FFA07A','#E8B04B'],n:['#FFF3D6','#C19A6B','#8B5A2B','#2E4A7D'],a:['#000000','#C71585','#DDEEFF','#333333','#6D1A36','#808080'],l:[['Coral','#FF6B4A'],['Warm red','#D9381E'],['Peach','#F4A261']],m:'Yellow gold and brass.',w:'Think warm and sunny. Cream instead of white, camel or warm navy instead of black.'},
+'Bright Spring':{t:'Clear, bright and high-contrast, leaning warm. Bold saturated colours make you glow; dusty colours dull you.',p:['#FF4F5E','#FF6F3C','#FFD700','#00C2A8','#00A86B','#1E90FF','#4169E1','#FF69B4','#FF2E63','#ADFF2F','#00CED1','#8A2BE2','#F9A03F','#FF3B3F','#FFFFFF','#1F3A93'],n:['#FFFFFF','#2B2118','#1F3A93','#8C8C8C'],a:['#A9A9A9','#8B7D6B','#B5838D','#6B705C','#C2B280','#556B2F'],l:[['Watermelon','#FF4F5E'],['Coral red','#FF3B3F'],['Hot pink','#FF69B4']],m:'Shiny gold or polished silver.',w:'Go bold near your face. One clear bright colour beats a muddy mix.'},
+'Light Summer':{t:'Cool, light and soft. Pastels and powdery colours make your skin look fresh; orange and black overpower you.',p:['#AEC6CF','#B0C4DE','#C8A2C8','#E6A8D7','#F4C2C2','#FFB6C1','#98D7C2','#9AD1D4','#87AFC7','#E0B0FF','#DCD0FF','#F7CAC9','#92A8D1','#C3B1E1','#7FA7C9','#B2D8D8'],n:['#F8F8FF','#C0C0C8','#D8C3BC','#6A7BA2'],a:['#FF8C00','#000000','#E1AD01','#B7410E','#556B2F','#C68E17'],l:[['Rose pink','#D8798B'],['Soft raspberry','#C9677E'],['Sheer berry','#B5617A']],m:'Silver, white gold and rose gold.',w:'Keep it soft and cool. Grey or soft navy instead of black.'},
+'Cool Summer':{t:'Cool, rosy and gentle. Blue-based colours flatter you; warm oranges and golds make you look sallow.',p:['#4F6D9A','#6C8EBF','#8DA9C4','#A05C7B','#C26D8F','#D98CB3','#9E7BB5','#7E6B8F','#5F9EA0','#3B7A78','#8FBCBB','#B76E79','#E3A6C2','#2F4F6F','#A3B9D6','#6E7F99'],n:['#F5F5FA','#8D99AE','#6F5A5A','#2C3E5C'],a:['#FF8C00','#FFC300','#C19A6B','#B7410E','#8B4513','#000000'],l:[['Berry','#A4416B'],['Cool rose','#C0567D'],['Plum','#7D3C5A']],m:'Silver and pewter.',w:'Choose blue-based shades. Navy and soft charcoal are your black.'},
+'Soft Summer':{t:'Muted, cool and smoky. Dusty, greyed colours look elegant on you; neon and stark black-and-white wash you out.',p:['#7A8B99','#9AA5B1','#B4A7B5','#C9A9A6','#A67F8E','#8E7C93','#6B8F8E','#8FA998','#A9B7A3','#5F7A8A','#4A6670','#B5838D','#7D6E83','#C4B7CB','#6D7B8D','#9C8AA5'],n:['#E8E2DC','#A58D8B','#4B4E53','#3D4A5D'],a:['#FF8C00','#000000','#FFFFFF','#39FF14','#FFC300','#FF1493'],l:[['Mauve','#B0727F'],['Dusty rose','#C08081'],['Soft berry','#91536A']],m:'Pewter, brushed silver, rose gold.',w:'Tone on tone in soft colours. Oyster instead of white, charcoal instead of black.'},
+'Soft Autumn':{t:'Muted, warm and earthy. Soft earth tones look rich on you; bright icy colours look harsh.',p:['#A3A86B','#8A9A5B','#C9A27E','#D2A679','#C17C74','#D79B7D','#B97A57','#E3B58F','#8C9C8F','#5E7C7A','#7A8B7B','#A47551','#CDB891','#9C7A54','#B5A642','#C08A6B'],n:['#BDB0A0','#C19A6B','#8B7D6B','#5C4033'],a:['#000000','#FFFFFF','#FF00A6','#DDEEFF','#4169E1','#39FF14'],l:[['Terracotta','#B5654D'],['Rosewood','#9E5A5A'],['Peach nude','#C98C7A']],m:'Brushed gold and bronze.',w:'Blend, don\'t contrast. Camel, olive and soft terracotta near your face.'},
+'Warm Autumn':{t:'Rich, warm and golden. Spice colours glow on you; cool pinks and silver-greys look flat.',p:['#D2691E','#CC7722','#DAA520','#B8860B','#8B4513','#A0522D','#B7410E','#6B8E23','#556B2F','#808000','#2E8B57','#008080','#CD853F','#E2725B','#B22222','#E1A95F'],n:['#F3E5AB','#C19A6B','#5D3A1A','#6B5B3E'],a:['#000000','#F4C2C2','#C71585','#A9A9B3','#7851A9','#E8E8F0'],l:[['Brick','#A0402B'],['Warm red','#B7312C'],['Cinnamon','#9C5B3E']],m:'Gold, copper and bronze.',w:'Spice-market colours. Chocolate brown and olive instead of black.'},
+'Deep Autumn':{t:'Deep, warm and rich. Dark earthy jewel tones make you look radiant; pastels make you disappear.',p:['#7B3F00','#8B0000','#6F1E1E','#B7410E','#CC5500','#DAA520','#556B2F','#2F4F4F','#014D4E','#1B4D3E','#3B5323','#8B5A2B','#C04000','#722F37','#E1AD01','#A0785A'],n:['#3B2416','#F0E6CC','#4B5320','#3C3530'],a:['#F4C2C2','#DDEEFF','#E6E6FA','#AAF0D1','#FFFFFF','#D3D3D3'],l:[['Brick','#A0402B'],['Deep wine','#722F37'],['Chocolate rose','#8B4A4A']],m:'Gold, antique gold and bronze.',w:'Deep and warm near your face. Espresso and forest green work like black.'},
+'Deep Winter':{t:'Deep, cool and dramatic. Dark jewel tones and black-and-white look powerful on you; soft warm beiges look muddy.',p:['#000000','#FFFFFF','#800020','#4B0082','#191970','#0F52BA','#046307','#006A4E','#B0003A','#C41E3A','#702963','#0B6E4F','#36454F','#DC143C','#00416A','#E0115F'],n:['#000000','#FFFFFF','#36454F','#000080'],a:['#FFDAB9','#C19A6B','#FF8C00','#E1AD01','#C9A9A6','#D8C3A5'],l:[['Deep berry','#8E1E4F'],['True red','#C8102E'],['Plum','#5E1F45']],m:'Silver, platinum and gunmetal.',w:'High contrast is your friend. Black, white and one jewel colour.'},
+'Cool Winter':{t:'Cool, crisp and striking. Icy and blue-based colours make your eyes pop; warm earthy colours look dull.',p:['#0047AB','#4169E1','#E0FFFF','#F0F8FF','#DC143C','#C71585','#4B0082','#50C878','#008B8B','#800080','#E30B5C','#B0E0E6','#E6E6FA','#000000','#FFFFFF','#9B1B30'],n:['#000000','#FFFFFF','#808C99','#000080'],a:['#FF8C00','#DAA520','#C19A6B','#556B2F','#B7410E','#FFDAB9'],l:[['Fuchsia','#C71585'],['Blue-red','#B5002E'],['Cool berry','#9B1B30']],m:'Silver and platinum.',w:'Crisp and cool. Pure white, black and icy colours near your face.'},
+'Bright Winter':{t:'Clear, bright and cool. Vivid saturated colours and black-and-white make you shine; dusty muted colours drain you.',p:['#E60026','#FF1493','#0047AB','#00CED1','#00A86B','#FFF44F','#8A2BE2','#FF2400','#1E90FF','#00B7EB','#C800A1','#000000','#FFFFFF','#4B0082','#DC143C','#0F52BA'],n:['#000000','#FFFFFF','#36454F','#1B2A4A'],a:['#C19A6B','#E1AD01','#556B2F','#D8C3A5','#C08081','#B7410E'],l:[['True red','#E60026'],['Hot pink','#FF1493'],['Magenta','#C800A1']],m:'Silver and platinum.',w:'Vivid and clean. One bright colour with black or white.'}
+};
+const Q=[
+['Look at the veins on your inner wrist in daylight. They look…',[['Green or olive',{t:2}],['Blue or purple',{t:-2}],['A mix, can\'t tell',{}]]],
+['Which jewellery makes your skin look better?',[['Gold',{t:2}],['Silver',{t:-2}],['Both look fine',{}]]],
+['Hold pure white, then cream, under your chin. Which looks better?',[['Pure white',{t:-1,c:1}],['Cream / off-white',{t:1,c:-.5}],['No difference',{}]]],
+['Very bright colours (neon pink, electric blue) on you…',[['Make me glow',{c:2}],['Feel too loud, I look better in soft colours',{c:-2}],['Not sure',{}]]],
+['Black near your face…',[['Looks striking on me',{c:1,v:1}],['Looks harsh, drains me',{c:-1,v:-1}],['Navy or brown looks better',{t:.5,c:-.5}]]],
+['Your skin tone is…',[['Very fair',{v:-2}],['Fair',{v:-1}],['Wheatish / light-medium',{}],['Medium or olive',{v:.5}],['Brown',{v:1.5}],['Deep',{v:2}]]],
+['Your natural hair colour (or as a child)…',[['Golden or light blonde',{v:-2,t:1}],['Ash blonde or light brown',{v:-1,t:-1}],['Medium brown',{}],['Dark brown',{v:1}],['Black',{v:2,c:.5}],['Red or auburn',{t:2}]]],
+['Your eyes are…',[['Blue or grey',{v:-1,t:-1,c:.5}],['Green or hazel',{t:1,c:-.5}],['Light brown or amber',{t:1}],['Dark brown',{v:1}],['Very dark, almost black',{v:2,c:1}]]],
+['In the sun you…',[['Burn easily, tan little',{t:-1}],['Tan golden',{t:1}],['Go deep brown fast',{v:1,t:.5}]]]
+];
+
+const SIG={'Light Spring':'#F9A98B','Warm Spring':'#FF8C42','Bright Spring':'#00C2A8','Light Summer':'#AEC6CF','Cool Summer':'#C26D8F','Soft Summer':'#8E7C93','Soft Autumn':'#A3A86B','Warm Autumn':'#B7410E','Deep Autumn':'#014D4E','Deep Winter':'#800020','Cool Winter':'#0047AB','Bright Winter':'#FF1493'};
+const SPOTS=[['chin','Tap the bottom of your chin'],['skin','Now tap your cheek'],['hair','Now tap your hair'],['eye','Last one: tap your iris']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem('ts_'+k))}catch(_){return null}},set(k,v){try{localStorage.setItem('ts_'+k,JSON.stringify(v))}catch(_){}}};
+let img=null, baseIm=null, pts={}, spot=0, ans=[], qi=0, season=null, near=null, hist=['home'];
+
+// ---- fan of swatches ----
+{const cols=Object.values(SIG);let h='';cols.forEach((c,i)=>{const a=-48+i*(96/11);h+=`<g transform="rotate(${a} 260 400)"><rect x="222" y="70" width="76" height="300" rx="14" fill="${c}"/><rect x="222" y="70" width="76" height="300" rx="14" fill="url(#sh)"/></g>`;});
+$('fan').innerHTML=`<defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>${h}<circle cx="260" cy="400" r="14" fill="#121113"/><circle cx="260" cy="400" r="5" fill="#d9d4cf"/>`;}
+{let h='';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;h+=`<circle cx="${36+26*Math.cos(a)}" cy="${36+26*Math.sin(a)}" r="6" fill="${Object.values(SIG)[i]}"><animate attributeName="r" values="4;8;4" dur="1.2s" begin="${i*.1}s" repeatCount="indefinite"/></circle>`;}$('spin').innerHTML=h;}
+
+// ---- navigation ----
+const TOTAL=1+Q.length;
+function go(id,push=true){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  if(push)hist.push(id);
+  const inFlow=id!=='home'&&id!=='res';
+  $('back').style.visibility=inFlow?'visible':'hidden';
+  $('prog').hidden=!inFlow;$('logo').hidden=inFlow;
+  const n=id==='photo'?1:id==='q'?2+qi:id==='an'?TOTAL:0;
+  $('progi').style.width=(n/TOTAL*100)+'%';$('stepn').textContent=inFlow&&id!=='an'?`${n}/${TOTAL}`:'';
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('back').onclick=()=>{
+  const cur=hist.pop();
+  if(cur==='q'&&qi>0){qi--;hist.push('q');renderQ();return;}
+  const prev=hist[hist.length-1]||'home';go(prev,false);if(prev==='q')renderQ();
+};
+
+// ---- photo + taps ----
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+$('stage').appendChild(cv);
+function lab(r,g,b){const f=c=>{c/=255;return c>.04045?((c+.055)/1.055)**2.4:c/12.92};const R=f(r),G=f(g),B=f(b);const h=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;const X=h((R*.4124+G*.3576+B*.1805)/.95047),Y=h(R*.2126+G*.7152+B*.0722),Z=h((R*.0193+G*.1192+B*.9505)/1.08883);return{L:116*Y-16,a:500*(X-Y),b:200*(Y-Z)};}
+function paint(){
+  if(!baseIm)return;cx.drawImage(baseIm,0,0,cv.width,cv.height);
+  for(const k in pts){const p=pts[k];if(!p)continue;cx.lineWidth=5;cx.strokeStyle='#fff';cx.beginPath();cx.arc(p.x,p.y,15,0,7);cx.stroke();cx.fillStyle=p.hex;cx.beginPath();cx.arc(p.x,p.y,10,0,7);cx.fill();}
+  const done=spot>=SPOTS.length;
+  $('askT').textContent=done?'All set. Looking good.':SPOTS[spot][1];
+  $('askSw').style.background=done?'#fff':'transparent';
+  $('dots').innerHTML=SPOTS.map((_,i)=>`<i class="${i<spot?'on':''}"></i>`).join('');
+  $('photoNext').disabled=!(pts.chin&&pts.skin)||!done;
+  $('skipSpot').style.visibility=done||spot<2?'hidden':'visible';
+}
+function loadFile(f){
+  const im=new Image();im.onload=()=>{
+    const s=Math.min(1,1000/Math.max(im.width,im.height));cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+    cx.drawImage(im,0,0,cv.width,cv.height);img=cv.toDataURL('image/jpeg',.86);
+    baseIm=new Image();baseIm.onload=paint;baseIm.src=img;pts={};spot=0;
+    $('drop').hidden=true;$('tapper').hidden=false;$('noPhoto').parentElement.hidden=true;
+  };im.src=URL.createObjectURL(f);
+}
+$('file').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0]);};
+cv.addEventListener('click',e=>{
+  if(!baseIm||spot>=SPOTS.length)return;
+  const r=cv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*cv.width/r.width),y=Math.round((e.clientY-r.top)*cv.height/r.height);
+  cx.drawImage(baseIm,0,0,cv.width,cv.height);
+  const d=cx.getImageData(Math.max(0,x-4),Math.max(0,y-4),9,9).data;let R=0,G=0,B=0,n=0;
+  for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++;}R/=n;G/=n;B/=n;
+  pts[SPOTS[spot][0]]={x,y,hex:'#'+[R,G,B].map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),lab:lab(R,G,B)};
+  spot++;paint();
+});
+$('undo').onclick=()=>{if(spot>0){spot--;delete pts[SPOTS[spot][0]];paint();}};
+$('skipSpot').onclick=()=>{if(spot<SPOTS.length){pts[SPOTS[spot][0]]=null;spot++;paint();}};
+$('newPhoto').onclick=()=>{$('file').value='';$('file').click();};
+$('photoNext').onclick=()=>{qi=0;go('q');renderQ();};
+$('noPhoto').onclick=()=>{img=null;baseIm=null;pts={};qi=0;go('q');renderQ();};
+
+// ---- questions ----
+function renderQ(){
+  const [q,o]=Q[qi];
+  $('qk').textContent=`Step 2 of 2 · Question ${qi+1} of ${Q.length}`;$('qt').textContent=q;
+  $('qo').innerHTML=o.map(([l],j)=>`<button class="card${ans[qi]===j?' sel':''}" data-j="${j}"><span>${esc(l)}</span><span class="r"></span></button>`).join('');
+  go('q',false);
+}
+$('qo').addEventListener('click',e=>{
+  const b=e.target.closest('.card');if(!b)return;ans[qi]=+b.dataset.j;
+  $('qo').querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c===b));
+  setTimeout(()=>{if(qi<Q.length-1){qi++;renderQ();}else analyse();},260);
+});
+
+// ---- scoring (same answers, same result) ----
+const cl=(x,a)=>Math.max(-a,Math.min(a,x)),q2=x=>Math.round(x*2)/2;
+function score(){
+  let t=0,v=0,c=0;
+  Q.forEach((qq,i)=>{const d=qq[1][ans[i]][1];t+=d.t||0;v+=d.v||0;c+=d.c||0;});
+  if(pts.skin){const s=pts.skin.lab;v+=q2(cl((55-s.L)/12,1.5));t+=q2(cl((s.b-s.a)/12,1));
+    const o=[pts.hair,pts.eye].filter(Boolean).map(p=>p.lab.L);if(o.length){const con=Math.max(...o.map(L=>Math.abs(s.L-L)));c+=q2(cl((con-35)/15,1.5));}}
+  t/=8;v/=6;c/=5;
+  const dims=[['t',Math.abs(t)],['v',Math.abs(v)],['c',Math.abs(c)]].sort((a,b)=>b[1]-a[1]);
+  const pick=k=>k==='t'?(t>=0?(v<=0||c>0?'Warm Spring':'Warm Autumn'):(c<=0?'Cool Summer':'Cool Winter')):k==='v'?(v<0?(t>=0?'Light Spring':'Light Summer'):(t>=0?'Deep Autumn':'Deep Winter')):(c>=0?(t>=0?'Bright Spring':'Bright Winter'):(t>=0?'Soft Autumn':'Soft Summer'));
+  const a=pick(dims[0][0]);let b=pick(dims[1][0]);if(b===a)b=pick(dims[2][0]);return[a,b];
+}
+function analyse(){
+  [season,near]=score();
+  store.set('state',{img,pts,ans,season,near});
+  go('an');const rows=[...$('an').children];rows.forEach(r=>r.className='');
+  rows.forEach((r,i)=>{setTimeout(()=>{r.className='on';},i*650);setTimeout(()=>{r.className='on done';r.querySelector('i').textContent='✓';},i*650+550);});
+  setTimeout(()=>showResult(),rows.length*650+300);
+}
+
+// ---- draping ----
+function drape(col,px,py){
+  if(!baseIm||!pts.chin)return null;
+  const c=pts.chin,k=pts.skin||{x:c.x+60,y:c.y-120};
+  const H=Math.max(90,Math.hypot(k.x-c.x,k.y-c.y)*2.3),Sw=H*1.5,Sh=Sw*py/px;
+  const sx=c.x-Sw/2,sy=c.y-H*1.12;
+  const t=document.createElement('canvas');t.width=px;t.height=py;const g=t.getContext('2d');const f=px/Sw;
+  g.fillStyle='#ddd';g.fillRect(0,0,px,py);g.drawImage(baseIm,-sx*f,-sy*f,baseIm.width*f,baseIm.height*f);
+  const X=(c.x-sx)*f,Y=(c.y-sy)*f+H*f*.03,w=H*f*.34,u=H*f;
+  g.beginPath();g.moveTo(-2,Y+u*.1);g.bezierCurveTo(X-w*1.6,Y-u*.02,X-w*1.1,Y+u*.02,X-w,Y+u*.06);
+  g.quadraticCurveTo(X,Y+u*.34,X+w,Y+u*.06);g.bezierCurveTo(X+w*1.1,Y+u*.02,X+w*1.6,Y-u*.02,px+2,Y+u*.1);g.lineTo(px+2,py+2);g.lineTo(-2,py+2);g.closePath();
+  g.fillStyle=col;g.fill();
+  const gr=g.createLinearGradient(0,Y,px,py);gr.addColorStop(0,'rgba(255,255,255,.16)');gr.addColorStop(.55,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.24)');g.fillStyle=gr;g.fill();
+  g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=2;g.stroke();
+  return t.toDataURL('image/jpeg',.9);
+}
+const fig=(col,cap,you)=>{const u=drape(col,400,500);return u?`<figure class="dt${you?' you':''}"><img src="${u}" alt="${esc(cap)}"><figcaption>${esc(cap)}</figcaption></figure>`:'';};
+const chips=cols=>cols.map(h=>`<div style="background:${esc(h)}"><small>${esc(h.toUpperCase())}</small></div>`).join('');
+
+function showResult(){
+  const d=S[season];
+  $('rName').textContent=season;$('rLine').textContent=d.t;$('rNear').textContent=`Closest neighbour: ${near}. If a colour from there looks better on you, trust your eyes.`;
+  $('rStrip').innerHTML=d.p.slice(0,8).map(h=>`<i style="background:${esc(h)}"></i>`).join('');
+  $('rPair').innerHTML=pts.chin?`<div class="pair">${fig(d.p[3],'Glows',true)}${fig(d.a[0],'Drains')}</div>`:`<div class="box"><h3>See it on your face</h3><p class="mut">Add a selfie to see your colours draped under your chin.</p><button class="btn" id="addP">Add a selfie</button></div>`;
+  if($('addP'))$('addP').onclick=()=>go('photo');
+  $('rAll12').innerHTML=pts.chin?`<h3>You, in all 12 seasons</h3><p class="mut">Look at your skin, not the colour: under-eyes, redness, the light in your face.</p><div class="grid">${Object.keys(SIG).map(k=>fig(SIG[k],k===season?k+' · you':k,k===season)).join('')}</div>`:'';
+  $('rPal').innerHTML=chips(d.p);$('rNeu').innerHTML=chips(d.n);$('rAvoid').innerHTML=chips(d.a);
+  $('rLips').innerHTML=d.l.map(([n,h])=>`<div class="lip"><i style="background:${esc(h)}"></i>${esc(n)}</div>`).join('');
+  $('rMetal').textContent=d.m;$('rWear').textContent=d.w;
+  go('res');
+}
+
+// ---- payment ----
+const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||'');const IN=/Calcutta|Kolkata/.test(tz);
+$('pr').textContent=IN?PRICE_INR:PRICE_USD;
+function unlock(){$('wall').classList.remove('locked');store.set('paid',1);}
+$('buy').onclick=()=>{
+  const link=IN?PAY_INR:PAY_USD;
+  if(link){store.set('state',{img,pts,ans,season,near});location.href=link;return;}
+  if(/toseeasitis\.com$/.test(location.hostname)){$('buyMsg').textContent='Checkout opens in a few minutes. Your result is saved on this phone.';return;}
+  $('buyMsg').textContent='Preview: payment link not added yet.';unlock();
+};
+$('again').onclick=()=>{ans=[];qi=0;img=null;baseIm=null;pts={};$('drop').hidden=false;$('tapper').hidden=true;$('noPhoto').parentElement.hidden=false;$('file').value='';hist=['home'];go('home',false);};
+
+// ---- colour card ----
+$('save').onclick=()=>{
+  const d=S[season],c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,1080,1350);
+  const fin=()=>{
+    g.textAlign='center';g.fillStyle='#6f6b72';g.font='500 30px Inter, sans-serif';g.fillText('My colour season',540,760);
+    g.fillStyle='#121113';g.font='96px "Instrument Serif", Georgia, serif';g.fillText(season,540,860);
+    d.p.forEach((h,i)=>{g.fillStyle=h;g.beginPath();g.roundRect(108+(i%8)*110,920+Math.floor(i/8)*118,98,104,14);g.fill();});
+    g.fillStyle='#6f6b72';g.font='500 26px Inter, sans-serif';g.fillText('toseeasitis.com/colours',540,1290);
+    c.toBlob(b=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-colour-season.png';document.body.appendChild(a);a.click();a.remove();$('saveMsg').textContent='Saved to your downloads.';}catch(_){$('saveMsg').textContent='Take a screenshot to save it.';}});
+  };
+  const u=drape(d.p[3],560,640);
+  if(u){const im=new Image();im.onload=()=>{g.save();g.beginPath();g.roundRect(260,60,560,640,40);g.clip();g.drawImage(im,260,60);g.restore();fin();};im.src=u;}
+  else{d.p.slice(0,12).forEach((h,i)=>{g.save();g.translate(540,690);g.rotate((-48+i*96/11)*Math.PI/180);g.fillStyle=h;g.beginPath();g.roundRect(-38,-600,76,560,14);g.fill();g.restore();});fin();}
+};
+
+// ---- return from checkout ----
+{const st=store.get('state');
+ if(store.get('paid')===1||location.hash==='#paid'){if(location.hash==='#paid')store.set('paid',1);if(st&&st.season){({img,pts,ans,season,near}=st);if(img){baseIm=new Image();baseIm.onload=()=>{unlock();showResult();};baseIm.src=img;}else{unlock();showResult();}}}
+}
+}
+</script>
+</body>
+</html>
