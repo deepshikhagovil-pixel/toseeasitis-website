@@ -72,6 +72,8 @@ button:focus-visible,.card:focus-visible,label:focus-within{outline:2px solid va
 .tips span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
 .drop{display:grid;place-items:center;text-align:center;gap:10px;border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:28px;min-height:300px;padding:30px;cursor:pointer;background:var(--soft)}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
+.picks{display:grid;gap:12px}
+.drop.small2{min-height:72px;padding:16px;border-style:solid}
 .drop .plus{width:64px;height:64px;border-radius:50%;background:var(--btn);color:var(--btnInk);display:grid;place-items:center;font-size:30px;line-height:1}
 .stage{position:relative;border-radius:24px;overflow:hidden;background:var(--soft)}
 .stage canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
@@ -224,7 +226,7 @@ footer div{max-width:1180px;margin:0 auto;display:flex;justify-content:space-bet
   <h2>Start with a selfie</h2>
   <p class="mut">The best light is a window in front of you. It never leaves your phone.</p>
   <div class="tips"><span>Daylight</span><span>No filter</span><span>Hair off your face</span><span>Bare skin if you can</span></div>
-  <label class="drop" id="drop"><input type="file" id="file" accept="image/*"><span class="plus">+</span><b>Choose a photo</b><span class="mut small">or take one now</span></label>
+  <div id="drop" class="picks"><label class="drop"><input type="file" id="cam" accept="image/*" capture="user"><span class="plus">📸</span><b>Take a selfie now</b><span class="mut small">Opens your front camera</span></label><label class="drop small2"><input type="file" id="file" accept="image/*"><b>Choose from gallery</b></label></div>
   <div id="tapper" hidden>
     <div class="stage" id="stage"><div class="ask"><span class="sw" id="askSw"></span><span id="askT"></span><span class="dots" id="dots"></span></div></div>
     <div class="row"><button class="link" id="undo">Undo last tap</button><button class="link" id="skipSpot">Skip this spot</button></div>
@@ -381,6 +383,7 @@ function loadFile(f){
   };im.src=URL.createObjectURL(f);
 }
 $('file').onchange=e=>{if(e.target.files[0]){ev('2_photo');loadFile(e.target.files[0]);}};
+$('cam').onchange=e=>{if(e.target.files[0]){ev('2_photo');loadFile(e.target.files[0]);}e.target.value='';};
 cv.addEventListener('click',e=>{
   if(!baseIm||spot>=SPOTS.length)return;
   const r=cv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*cv.width/r.width),y=Math.round((e.clientY-r.top)*cv.height/r.height);
